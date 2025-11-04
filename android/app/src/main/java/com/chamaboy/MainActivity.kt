@@ -1,4 +1,4 @@
-package com.chamaboy
+package com.lucasferriani.chamaBoy
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

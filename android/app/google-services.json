@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "848540338117",
+    "project_id": "chamaboy-4fc82",
+    "storage_bucket": "chamaboy-4fc82.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:848540338117:android:c0bebc0f322c432687adac",
+        "android_client_info": {
+          "package_name": "com.lucasferriani.chamaBoy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsadw-VpZAOt8jNwGwN5nAa6kGf6lunp8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
