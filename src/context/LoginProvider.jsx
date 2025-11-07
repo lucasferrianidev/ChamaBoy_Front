@@ -31,12 +31,6 @@ export function LoginProvider({ children }) {
     }
   }, [token]);
 
-  useEffect(() => {
-    if (!user) {
-      logout();
-    }
-  }, [user]);
-
   const efetuaLogin = async usuario => {
     return login(usuario)
       .then(async userToken => {
@@ -73,10 +67,6 @@ export function LoginProvider({ children }) {
           'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'
         ];
       console.log('userId no login:', userId);
-      if (!userId) {
-        logout();
-        return;
-      }
       setUser(userId);
     } catch (error) {
       throw error;

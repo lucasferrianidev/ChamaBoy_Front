@@ -15,20 +15,18 @@ export default function AppNavigator() {
   return (
     <LoginProvider>
       <NotificationProvider>
-        <TramposProvider>
-          <NavigationContainer ref={navigationRef}>
-            <Stack.Navigator screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="Home" component={HomeScreen} />
-              <Stack.Screen name="Login" component={LoginScreen} />
-              <Stack.Screen
-                name="Tabs"
-                component={TabsNavigator}
-                options={{ headerShown: false }}
-              />
-              {/* <Stack.Screen name="AddTrampo" component={AddTrampoScreen} /> */}
-            </Stack.Navigator>
-          </NavigationContainer>
-        </TramposProvider>
+        <NavigationContainer ref={navigationRef}>
+          <Stack.Navigator screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen
+              name="Tabs"
+              component={TabsNavigator}
+              options={{ headerShown: false }}
+            />
+            {/* <Stack.Screen name="AddTrampo" component={AddTrampoScreen} /> */}
+          </Stack.Navigator>
+        </NavigationContainer>
       </NotificationProvider>
     </LoginProvider>
   );

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -72,6 +73,7 @@ const AddTrampoScreen = () => {
   const [isVisibleHoraFim, setIsVisibleHoraFim] = useState(false);
 
   const { addTrampo } = useTrampoContext();
+  const navigation = useNavigation();
 
   const {
     control,
@@ -124,7 +126,10 @@ const AddTrampoScreen = () => {
 
       addTrampo(data);
       reset();
-      navigate('MeusTrampos');
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'Tabs', params: { screen: 'MeusTrampos' } }],
+      });
     } catch (error) {
       // console.log('erro ao submeter o formulário', error);
       throw error;

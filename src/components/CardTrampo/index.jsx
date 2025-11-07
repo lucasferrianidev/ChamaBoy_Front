@@ -1,6 +1,7 @@
-import { format } from "date-fns";
-import { StyleSheet, Text, View } from "react-native";
-import CBButtonStatus from "../CBButtons/CBButtonStatus";
+import { Ionicons } from 'react-native-vector-icons/Ionicons';
+import { format } from 'date-fns';
+import { StyleSheet, Text, View } from 'react-native';
+import CBButtonStatus from '../CBButtons/CBButtonStatus';
 
 const CardTrampo = ({ trampo, proprietario, onPress, onPressCancelamento }) => {
   return (
@@ -14,7 +15,7 @@ const CardTrampo = ({ trampo, proprietario, onPress, onPressCancelamento }) => {
         <View style={styles.row}>
           <Text style={styles.label}>Data:</Text>
           <Text style={[styles.value, styles.dataEHorario]}>
-            {format(trampo.dataDoTrampo, "dd/MM/yyyy")}
+            {format(trampo.dataDoTrampo, 'dd/MM/yyyy')}
           </Text>
         </View>
 
@@ -33,7 +34,7 @@ const CardTrampo = ({ trampo, proprietario, onPress, onPressCancelamento }) => {
         <View style={styles.row}>
           <Text style={styles.label}>Janta:</Text>
           <Text style={styles.value}>
-            {trampo.janta ? trampo.janta : "Não inclusa"}
+            {trampo.janta ? trampo.janta : 'Não inclusa'}
           </Text>
         </View>
 
@@ -55,8 +56,8 @@ const CardTrampo = ({ trampo, proprietario, onPress, onPressCancelamento }) => {
           onPress={onPress}
         />
         {proprietario &&
-          (trampo.statusName === "Pendente" ||
-            trampo.statusName === "Aceito") && (
+          (trampo.statusName === 'Pendente' ||
+            trampo.statusName === 'Aceito') && (
             <CBButtonStatus
               proprietario={proprietario}
               status={trampo.statusName}
@@ -71,12 +72,12 @@ const CardTrampo = ({ trampo, proprietario, onPress, onPressCancelamento }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#fff", // card branco sobre off-white
+    backgroundColor: '#fff', // card branco sobre off-white
     // borderRadius: 16,
     padding: 16,
-    width: "100%", // ocupa toda a largura
-    alignSelf: "stretch",
-    shadowColor: "#000",
+    width: '100%', // ocupa toda a largura
+    alignSelf: 'stretch',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 4,
@@ -84,23 +85,23 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     marginBottom: 6,
   },
   label: {
-    color: "#6b7280", // cinza médio
+    color: '#6b7280', // cinza médio
     fontSize: 12,
-    fontWeight: "500",
+    fontWeight: '500',
   },
   value: {
-    color: "#111827", // preto suave
+    color: '#111827', // preto suave
     fontSize: 14,
-    fontWeight: "500",
+    fontWeight: '500',
   },
   dataEHorario: {
-    color: "#111827", // vermelho para destaque
-    fontWeight: "700",
+    color: '#111827', // vermelho para destaque
+    fontWeight: '700',
     fontSize: 15,
   },
 });

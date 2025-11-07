@@ -1,5 +1,5 @@
 import { createContext, useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { Alert, AppState } from 'react-native';
 import SignalRService from '../services/signalRService';
 import {
   acceptedTrampo,
@@ -27,215 +27,219 @@ export function TramposProvider({ children }) {
   const { enviarNotificacao } = useNotificationContext();
 
   useEffect(() => {
-    if (!user) return;
+    const onTrampoCriado = novoTrampo => {
+      console.log('novoTrampo ===>: ', novoTrampo);
+      Alert.alert('user', `estado user: ${user}`);
 
+      if (novoTrampo.userId === user) {
+        Alert.alert('Vai adicionar');
+
+        setMeusTrampos(prev => {
+          return [novoTrampo, ...prev];
+        });
+        return;
+      }
+      setTramposDisponiveis(prev => [novoTrampo, ...prev]);
+    };
+
+    const onStatusTrampoAceitou = trampoAtualizado => {
+      // se o trampo atualizado for do usuário logado entao atualiza meusTrampos
+      console.log('StatusTrampoAceitou trampoAtualizado: ', trampoAtualizado);
+      console.log('user logado: ', user);
+
+      if (trampoAtualizado.userId === user) {
+        setMeusTrampos(prev =>
+          prev.map(p =>
+            p.id === trampoAtualizado.id
+              ? {
+                  ...p,
+                  statusTrampo: trampoAtualizado.statusTrampo,
+                  statusName: trampoAtualizado.statusName,
+                  userIdAceitou: trampoAtualizado.userIdAceitou,
+                }
+              : p,
+          ),
+        );
+        enviarNotificacao({
+          userIdDestination: trampoAtualizado.userId,
+          title: 'Chama Boy!!!',
+          body: 'Seu trampo foi aceito',
+        });
+      } else if (trampoAtualizado.userIdAceitou === user) {
+        setTramposAceitos(prev => [trampoAtualizado, ...prev]);
+        setTramposDisponiveis(prev =>
+          prev.filter(p => !(p.id === trampoAtualizado.id)),
+        );
+      } else {
+        setTramposDisponiveis(prev =>
+          prev
+            .map(p =>
+              p.id === trampoAtualizado.id
+                ? {
+                    ...p,
+                    statusTrampo: trampoAtualizado.statusTrampo,
+                    statusName: trampoAtualizado.statusName,
+                    userIdAceitou: trampoAtualizado.userIdAceitou,
+                  }
+                : p,
+            )
+            .filter(
+              p => !(p.id === trampoAtualizado.id && p.userIdAceitou !== user),
+            ),
+        );
+      }
+    };
+
+    const onStatusTrampoConfirmado = trampoAtualizado => {
+      if (trampoAtualizado.userId === user) {
+        setMeusTrampos(prev =>
+          prev.map(p =>
+            p.id === trampoAtualizado.id
+              ? {
+                  ...p,
+                  statusTrampo: trampoAtualizado.statusTrampo,
+                  statusName: trampoAtualizado.statusName,
+                  userIdAceitou: trampoAtualizado.userIdAceitou,
+                }
+              : p,
+          ),
+        );
+      } else if (trampoAtualizado.userIdAceitou === user) {
+        setTramposAceitos(prev =>
+          prev.map(p =>
+            p.id === trampoAtualizado.id
+              ? {
+                  ...p,
+                  statusTrampo: trampoAtualizado.statusTrampo,
+                  statusName: trampoAtualizado.statusName,
+                  userIdAceitou: trampoAtualizado.userIdAceitou,
+                }
+              : p,
+          ),
+        );
+        enviarNotificacao({
+          userIdDestination: trampoAtualizado.userIdAceitou,
+          title: 'Chama Boy!!!',
+          body: 'O trampo foi confirmado!',
+        });
+      }
+    };
+
+    const onStatusTrampoCancelado = trampoAtualizado => {
+      if (trampoAtualizado.userId === user) {
+        setMeusTrampos(prev =>
+          prev.map(p =>
+            p.id === trampoAtualizado.id
+              ? {
+                  ...p,
+                  statusTrampo: trampoAtualizado.statusTrampo,
+                  statusName: trampoAtualizado.statusName,
+                  userIdAceitou: trampoAtualizado.userIdAceitou,
+                }
+              : p,
+          ),
+        );
+      } else if (trampoAtualizado.userIdAceitou === user) {
+        setTramposAceitos(prev =>
+          prev.map(p =>
+            p.id === trampoAtualizado.id
+              ? {
+                  ...p,
+                  statusTrampo: trampoAtualizado.statusTrampo,
+                  statusName: trampoAtualizado.statusName,
+                  userIdAceitou: trampoAtualizado.userIdAceitou,
+                }
+              : p,
+          ),
+        );
+      } else {
+        setTramposDisponiveis(prev =>
+          prev.filter(p => !(p.id === trampoAtualizado.id)),
+        );
+      }
+    };
+
+    const onStatusTrampoRejeitado = trampoAtualizado => {
+      if (trampoAtualizado.userId === user) {
+        setMeusTrampos(prev =>
+          prev.map(p =>
+            p.id === trampoAtualizado.id
+              ? {
+                  ...p,
+                  statusTrampo: trampoAtualizado.statusTrampo,
+                  statusName: trampoAtualizado.statusName,
+                  userIdAceitou: trampoAtualizado.userIdAceitou,
+                }
+              : p,
+          ),
+        );
+        enviarNotificacao({
+          userIdDestination: trampoAtualizado.userIdAceitou,
+          title: 'Chama Boy!!!',
+          body: 'O boy rejeitou o trampo',
+        });
+      } else {
+        setTramposAceitos(prev =>
+          prev.map(p =>
+            p.id === trampoAtualizado.id
+              ? {
+                  ...p,
+                  statusTrampo: trampoAtualizado.statusTrampo,
+                  statusName: trampoAtualizado.statusName,
+                  userIdAceitou: trampoAtualizado.userIdAceitou,
+                }
+              : p,
+          ),
+        );
+      }
+    };
+
+    const onStatusTrampoEmAndamentoTerminado = tramposAtualizados => {
+      tramposAtualizados.map(trampoAtualizado => {
+        if (trampoAtualizado.userId === user) {
+          setMeusTrampos(prev =>
+            prev.map(p =>
+              p.id === trampoAtualizado.id
+                ? {
+                    ...p,
+                    statusTrampo: trampoAtualizado.statusTrampo,
+                    statusName: trampoAtualizado.statusName,
+                  }
+                : p,
+            ),
+          );
+        } else if (trampoAtualizado.userIdAceitou === user) {
+          setTramposAceitos(prev =>
+            prev.map(p =>
+              p.id === trampoAtualizado.id
+                ? {
+                    ...p,
+                    statusTrampo: trampoAtualizado.statusTrampo,
+                    statusName: trampoAtualizado.statusName,
+                  }
+                : p,
+            ),
+          );
+        }
+      });
+    };
     async function start() {
       try {
-        await SignalRService.connect();
+        SignalRService.on('TrampoCriado', onTrampoCriado);
 
-        SignalRService.on('TrampoCriado', novoTrampo => {
-          console.log('novoTrampo', novoTrampo);
-          console.log('user logado===>: ', user);
+        SignalRService.on('StatusTrampoAceitou', onStatusTrampoAceitou);
 
-          if (novoTrampo.userId === user) {
-            setMeusTrampos(prev => {
-              console.log('setMeusTrampos=====> ', user);
+        SignalRService.on('StatusTrampoConfirmado', onStatusTrampoConfirmado);
 
-              return [novoTrampo, ...prev];
-            });
-            return;
-          }
-          setTramposDisponiveis(prev => [novoTrampo, ...prev]);
-        });
+        SignalRService.on('StatusTrampoCancelado', onStatusTrampoCancelado);
 
-        SignalRService.on('StatusTrampoAceitou', trampoAtualizado => {
-          // se o trampo atualizado for do usuário logado entao atualiza meusTrampos
-          console.log(
-            'StatusTrampoAceitou trampoAtualizado: ',
-            trampoAtualizado,
-          );
-          console.log('user logado: ', user);
-
-          if (trampoAtualizado.userId === user) {
-            setMeusTrampos(prev =>
-              prev.map(p =>
-                p.id === trampoAtualizado.id
-                  ? {
-                      ...p,
-                      statusTrampo: trampoAtualizado.statusTrampo,
-                      statusName: trampoAtualizado.statusName,
-                      userIdAceitou: trampoAtualizado.userIdAceitou,
-                    }
-                  : p,
-              ),
-            );
-            enviarNotificacao({
-              userIdDestination: trampoAtualizado.userId,
-              title: 'Chama Boy!!!',
-              body: 'Seu trampo foi aceito',
-            });
-          } else if (trampoAtualizado.userIdAceitou === user) {
-            setTramposAceitos(prev => [trampoAtualizado, ...prev]);
-            setTramposDisponiveis(prev =>
-              prev.filter(p => !(p.id === trampoAtualizado.id)),
-            );
-          } else {
-            setTramposDisponiveis(prev =>
-              prev
-                .map(p =>
-                  p.id === trampoAtualizado.id
-                    ? {
-                        ...p,
-                        statusTrampo: trampoAtualizado.statusTrampo,
-                        statusName: trampoAtualizado.statusName,
-                        userIdAceitou: trampoAtualizado.userIdAceitou,
-                      }
-                    : p,
-                )
-                .filter(
-                  p =>
-                    !(p.id === trampoAtualizado.id && p.userIdAceitou !== user),
-                ),
-            );
-          }
-        });
-
-        SignalRService.on('StatusTrampoConfirmado', trampoAtualizado => {
-          if (trampoAtualizado.userId === user) {
-            setMeusTrampos(prev =>
-              prev.map(p =>
-                p.id === trampoAtualizado.id
-                  ? {
-                      ...p,
-                      statusTrampo: trampoAtualizado.statusTrampo,
-                      statusName: trampoAtualizado.statusName,
-                      userIdAceitou: trampoAtualizado.userIdAceitou,
-                    }
-                  : p,
-              ),
-            );
-          } else if (trampoAtualizado.userIdAceitou === user) {
-            setTramposAceitos(prev =>
-              prev.map(p =>
-                p.id === trampoAtualizado.id
-                  ? {
-                      ...p,
-                      statusTrampo: trampoAtualizado.statusTrampo,
-                      statusName: trampoAtualizado.statusName,
-                      userIdAceitou: trampoAtualizado.userIdAceitou,
-                    }
-                  : p,
-              ),
-            );
-            enviarNotificacao({
-              userIdDestination: trampoAtualizado.userIdAceitou,
-              title: 'Chama Boy!!!',
-              body: 'O trampo foi confirmado!',
-            });
-          }
-        });
-
-        SignalRService.on('StatusTrampoCancelado', trampoAtualizado => {
-          if (trampoAtualizado.userId === user) {
-            setMeusTrampos(prev =>
-              prev.map(p =>
-                p.id === trampoAtualizado.id
-                  ? {
-                      ...p,
-                      statusTrampo: trampoAtualizado.statusTrampo,
-                      statusName: trampoAtualizado.statusName,
-                      userIdAceitou: trampoAtualizado.userIdAceitou,
-                    }
-                  : p,
-              ),
-            );
-          } else if (trampoAtualizado.userIdAceitou === user) {
-            setTramposAceitos(prev =>
-              prev.map(p =>
-                p.id === trampoAtualizado.id
-                  ? {
-                      ...p,
-                      statusTrampo: trampoAtualizado.statusTrampo,
-                      statusName: trampoAtualizado.statusName,
-                      userIdAceitou: trampoAtualizado.userIdAceitou,
-                    }
-                  : p,
-              ),
-            );
-          } else {
-            setTramposDisponiveis(prev =>
-              prev.filter(p => !(p.id === trampoAtualizado.id)),
-            );
-          }
-        });
-
-        SignalRService.on('StatusTrampoRejeitado', trampoAtualizado => {
-          if (trampoAtualizado.userId === user) {
-            setMeusTrampos(prev =>
-              prev.map(p =>
-                p.id === trampoAtualizado.id
-                  ? {
-                      ...p,
-                      statusTrampo: trampoAtualizado.statusTrampo,
-                      statusName: trampoAtualizado.statusName,
-                      userIdAceitou: trampoAtualizado.userIdAceitou,
-                    }
-                  : p,
-              ),
-            );
-            enviarNotificacao({
-              userIdDestination: trampoAtualizado.userIdAceitou,
-              title: 'Chama Boy!!!',
-              body: 'O boy rejeitou o trampo',
-            });
-          } else {
-            setTramposAceitos(prev =>
-              prev.map(p =>
-                p.id === trampoAtualizado.id
-                  ? {
-                      ...p,
-                      statusTrampo: trampoAtualizado.statusTrampo,
-                      statusName: trampoAtualizado.statusName,
-                      userIdAceitou: trampoAtualizado.userIdAceitou,
-                    }
-                  : p,
-              ),
-            );
-          }
-        });
+        SignalRService.on('StatusTrampoRejeitado', onStatusTrampoRejeitado);
 
         SignalRService.on(
           'StatusTrampoEmAndamentoTerminado',
-          tramposAtualizados => {
-            tramposAtualizados.map(trampoAtualizado => {
-              if (trampoAtualizado.userId === user) {
-                setMeusTrampos(prev =>
-                  prev.map(p =>
-                    p.id === trampoAtualizado.id
-                      ? {
-                          ...p,
-                          statusTrampo: trampoAtualizado.statusTrampo,
-                          statusName: trampoAtualizado.statusName,
-                        }
-                      : p,
-                  ),
-                );
-              } else if (trampoAtualizado.userIdAceitou === user) {
-                setTramposAceitos(prev =>
-                  prev.map(p =>
-                    p.id === trampoAtualizado.id
-                      ? {
-                          ...p,
-                          statusTrampo: trampoAtualizado.statusTrampo,
-                          statusName: trampoAtualizado.statusName,
-                        }
-                      : p,
-                  ),
-                );
-              }
-            });
-          },
+          onStatusTrampoEmAndamentoTerminado,
         );
+        await SignalRService.connect();
       } catch (error) {
         // console.log('no start deu erro: ', error);
         throw error;
@@ -250,12 +254,15 @@ export function TramposProvider({ children }) {
     });
 
     return () => {
-      SignalRService.off('TrampoCriado');
-      SignalRService.off('StatusTrampoAceitou');
-      SignalRService.off('StatusTrampoConfirmado');
-      SignalRService.off('StatusTrampoCancelado');
-      SignalRService.off('StatusTrampoRejeitado');
-      SignalRService.off('StatusTrampoEmAndamentoTerminado');
+      SignalRService.off('TrampoCriado', onTrampoCriado);
+      SignalRService.off('StatusTrampoAceitou', onStatusTrampoAceitou);
+      SignalRService.off('StatusTrampoConfirmado', onStatusTrampoConfirmado);
+      SignalRService.off('StatusTrampoCancelado', onStatusTrampoCancelado);
+      SignalRService.off('StatusTrampoRejeitado', onStatusTrampoRejeitado);
+      SignalRService.off(
+        'StatusTrampoEmAndamentoTerminado',
+        onStatusTrampoEmAndamentoTerminado,
+      );
       subscription.remove();
     };
   }, []);
