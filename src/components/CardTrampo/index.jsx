@@ -1,7 +1,7 @@
-import { Ionicons } from 'react-native-vector-icons/Ionicons';
-import { format } from 'date-fns';
-import { StyleSheet, Text, View } from 'react-native';
-import CBButtonStatus from '../CBButtons/CBButtonStatus';
+import { format, parse } from 'date-fns'
+import { StyleSheet, Text, View } from 'react-native'
+import CBButtonStatus from '../CBButtons/CBButtonStatus'
+import { utcToZonedTime } from 'date-fns-tz'
 
 const CardTrampo = ({ trampo, proprietario, onPress, onPressCancelamento }) => {
   return (
@@ -15,7 +15,11 @@ const CardTrampo = ({ trampo, proprietario, onPress, onPressCancelamento }) => {
         <View style={styles.row}>
           <Text style={styles.label}>Data:</Text>
           <Text style={[styles.value, styles.dataEHorario]}>
-            {format(trampo.dataDoTrampo, 'dd/MM/yyyy')}
+            {console.log('trampo.dataDoTrampo', trampo.dataDoTrampo)}
+            {format(
+              parse(trampo.dataDoTrampo, 'yyyy-MM-dd', new Date()),
+              'dd/MM/yyyy',
+            )}
           </Text>
         </View>
 
@@ -67,8 +71,8 @@ const CardTrampo = ({ trampo, proprietario, onPress, onPressCancelamento }) => {
           )}
       </View>
     </View>
-  );
-};
+  )
+}
 
 const styles = StyleSheet.create({
   card: {
@@ -104,6 +108,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 15,
   },
-});
+})
 
-export default CardTrampo;
+export default CardTrampo

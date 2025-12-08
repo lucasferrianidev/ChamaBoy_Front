@@ -1,25 +1,24 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
   StyleSheet,
   Text,
   View,
   FlatList,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { navigate } from '../../navigation/RootNavigation';
-import CardTrampo from '../../components/CardTrampo';
-import useLoginContext from '../../context/useLoginContext';
-import useTrampoContext from '../../context/useTramposContext';
-import FabButton from '../../components/FabButton';
-import Separator from '../../components/FlatList/Separator';
-import Header from '../../components/FlatList/Header';
-import Empty from '../../components/FlatList/Empty';
-import Toast from 'react-native-toast-message';
+} from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { navigate } from '../../navigation/RootNavigation'
+import CardTrampo from '../../components/CardTrampo'
+import useLoginContext from '../../context/useLoginContext'
+import useTrampoContext from '../../context/useTramposContext'
+import FabButton from '../../components/FabButton'
+import Separator from '../../components/FlatList/Separator'
+import Header from '../../components/FlatList/Header'
+import Empty from '../../components/FlatList/Empty'
 
 export default function MeusTramposScreen() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [isLoading, setIsLoading] = useState(true)
+  // const [refreshing, setRefreshing] = useState(false);
 
   const {
     meusTrampos,
@@ -27,51 +26,51 @@ export default function MeusTramposScreen() {
     confirmarBoy,
     cancelarTrampo,
     rejeitarTrampo,
-  } = useTrampoContext();
-  const { user } = useLoginContext();
+  } = useTrampoContext()
+  const { user } = useLoginContext()
 
   useEffect(() => {
-    getMeusTrampos();
-  }, []);
+    getMeusTrampos()
+  }, [])
 
   useEffect(() => {
-    // console.log('meus trampos: ', meusTrampos);
+    console.log('meus trampos: ', meusTrampos)
 
     if (
       meusTrampos !== null &&
       meusTrampos !== undefined &&
       Array.isArray(meusTrampos)
     ) {
-      setIsLoading(false);
+      setIsLoading(false)
     }
-  }, [meusTrampos]);
+  }, [meusTrampos])
 
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
+  // const onRefresh = useCallback(() => {
+  //   setRefreshing(true);
 
-    setTimeout(async () => {
-      await getMeusTrampos();
-      setRefreshing(false);
-    }, 1000);
-    Toast.show({
-      type: 'success',
-      text1: 'Trampos atualizados! ✅',
-    });
-  }, [getMeusTrampos]);
+  //   setTimeout(async () => {
+  //     await getMeusTrampos();
+  //     setRefreshing(false);
+  //   }, 1000);
+  //   Toast.show({
+  //     type: 'success',
+  //     text1: 'Trampos atualizados! ✅',
+  //   });
+  // }, [getMeusTrampos]);
 
-  const handleOnPress = trampo => {
+  const handleOnPress = (trampo) => {
     if (trampo.statusTrampo === 2) {
-      confirmarBoy(trampo);
+      confirmarBoy(trampo)
     }
-  };
+  }
 
-  const handleOnPressCancelamento = trampo => {
+  const handleOnPressCancelamento = (trampo) => {
     if (trampo.statusTrampo === 1) {
-      cancelarTrampo(trampo);
+      cancelarTrampo(trampo)
     } else if (trampo.statusTrampo === 2) {
-      rejeitarTrampo(trampo);
+      rejeitarTrampo(trampo)
     }
-  };
+  }
 
   if (isLoading) {
     return (
@@ -79,7 +78,7 @@ export default function MeusTramposScreen() {
         <ActivityIndicator size="large" color="#0000ff" />
         <Text>Carregando...</Text>
       </View>
-    );
+    )
   }
 
   return (
@@ -99,15 +98,23 @@ export default function MeusTramposScreen() {
               onPressCancelamento={() => handleOnPressCancelamento(item)}
             />
           )}
-          keyExtractor={trampo => trampo.id}
+          keyExtractor={(trampo) => trampo.id}
           ItemSeparatorComponent={Separator}
-          ListHeaderComponent={<Header title="Meus" />}
-          ListEmptyComponent={!isLoading ? Empty : null}
+          ListHeaderComponent={
+            <Header title="Meus" style={{ marginBottom: 16 }} />
+          }
+          ListEmptyComponent={
+            !isLoading ? (
+              <Empty text="Você ainda não publicou nenhum trampo" />
+            ) : null
+          }
         />
-        <FabButton onPress={() => navigate('AddTrampo')} />
+        <FabButton
+          onPress={() => navigate('AddTrampo', { screen: 'AddTrampoHorarios' })}
+        />
       </View>
     </SafeAreaView>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -128,4 +135,4 @@ const styles = StyleSheet.create({
     flex: 1,
     flexGrow: 1,
   },
-});
+})

@@ -44,19 +44,6 @@ export default function TramposDisponiveisScreen() {
     navigate('TramposAceitos');
   };
 
-  // const onRefresh = useCallback(() => {
-  //   setRefreshing(true);
-
-  //   setTimeout(async () => {
-  //     await getTrampos();
-  //     setRefreshing(false);
-  //   }, 1000);
-  //   Toast.show({
-  //     type: 'success',
-  //     text1: 'Trampos atualizados! ✅',
-  //   });
-  // }, [getTrampos]);
-
   if (isLoading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -85,11 +72,15 @@ export default function TramposDisponiveisScreen() {
           )}
           keyExtractor={trampo => trampo.id}
           ItemSeparatorComponent={Separator}
-          ListHeaderComponent={<Header title="Disponíveis" />}
-          ListEmptyComponent={!isLoading ? Empty : null}
+          ListHeaderComponent={<Header title="Disponíveis" style={{ marginBottom: 16 }} />}
+          ListEmptyComponent={
+            !isLoading ? (
+              <Empty text="Não há trampos disponíveis no momento" />
+            ) : null
+          }
         />
       </View>
-      <FabButton onPress={() => navigate('AddTrampo')} />
+      <FabButton onPress={() => navigate('AddTrampo', { screen: 'AddTrampoHorarios' })} />
     </SafeAreaView>
   );
 }

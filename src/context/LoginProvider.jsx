@@ -1,115 +1,206 @@
 import { createContext, useEffect, useRef, useState } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { jwtDecode } from 'jwt-decode';
-import { navigate } from '../navigation/RootNavigation';
-import { login } from '../services/loginService';
-import { listenLogout } from '../utils/logoutEvent';
-import { getFcmToken } from '../notification/fcm';
+import { PermissionsAndroid, Platform } from 'react-native'
+import Geolocation from 'react-native-geolocation-service'
+import Geocoder from 'react-native-geocoding'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { jwtDecode } from 'jwt-decode'
+import { navigate } from '../navigation/RootNavigation'
+import {
+  checkPhone,
+  createUserName,
+  login,
+  updateUserPassword,
+} from '../services/loginService'
+import { listenLogout } from '../utils/logoutEvent'
+import { getFcmToken } from '../notification/fcm'
 
-export const LoginContext = createContext();
+export const LoginContext = createContext()
 
 export function LoginProvider({ children }) {
-  const [token, setToken] = useState('');
-  const [user, setUser] = useState('');
+  const [token, setToken] = useState('')
+  const [user, setUser] = useState('')
+  const [phoneNumber, setPhoneNumber] = useState('')
+  const [password, setPassword] = useState('')
 
-  const isFirstRender = useRef(true);
+  const [ufDispositivo, setUfDispositivo] = useState('')
+
+  const isFirstRender = useRef(true)
 
   useEffect(() => {
-    getToken();
-    const unsubscribe = listenLogout(() => logout());
-    return unsubscribe;
-  }, []);
+    getToken()
+    getLocation()
+    const unsubscribe = listenLogout(() => logout(true))
+    return unsubscribe
+  }, [])
 
   useEffect(() => {
     if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
+      isFirstRender.current = false
+      return
     }
 
-    if (!token) {
-      navigate('Login');
-    }
-  }, [token]);
+    // if (!token) {
+    //   navigate('Login')
+    // }
+  }, [token])
 
-  const efetuaLogin = async usuario => {
+  async function getLocation() {
+    const hasPermission = await requestPermission()
+
+    if (!hasPermission) return
+
+    Geolocation.getCurrentPosition(
+      (position) => {
+        Geocoder.init('AIzaSyBsadw-VpZAOt8jNwGwN5nAa6kGf6lunp8')
+
+        Geocoder.from(position.coords.latitude, position.coords.longitude)
+          .then((json) => {
+            const uf = json.results[0].address_components.find((c) =>
+              c.types.includes('administrative_area_level_1'),
+            ).short_name
+            console.log('UF do DISPOSITIVO: ', uf)
+
+            setUfDispositivo(uf)
+          })
+          .catch(console.warn)
+      },
+      (error) => {
+        console.log(error)
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
+    )
+  }
+
+  async function requestPermission() {
+    if (Platform.OS === 'ios') {
+      return true
+    }
+
+    const granted = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+    )
+
+    console.log('granted', granted)
+
+    return granted === PermissionsAndroid.RESULTS.GRANTED
+  }
+
+  const efetuaLogin = async (usuario) => {
     return login(usuario)
-      .then(async userToken => {
+      .then(async (userToken) => {
         if (isTokenValid(userToken)) {
-          await AsyncStorage.setItem('token', userToken);
-          setToken(userToken);
-          getUserId(userToken);
-          getFcmToken();
+          await AsyncStorage.setItem('token', userToken)
+          setToken(userToken)
+          getUserId(userToken)
+          getFcmToken()
         }
       })
-      .catch(error => {
-        logout();
-        throw error;
-      });
-  };
+      .catch((error) => {
+        logout(true)
+        throw error
+      })
+  }
+
+  const verificaTelefone = async (telefone) => {
+    return checkPhone(telefone).catch((error) => {
+      throw error
+    })
+  }
 
   const getToken = async () => {
-    const resultado = await AsyncStorage.getItem('token');
+    const resultado = await AsyncStorage.getItem('token')
 
     if (resultado) {
-      setToken(resultado);
-      getUserId(resultado);
-      return resultado;
+      setToken(resultado)
+      getUserId(resultado)
+      return resultado
     }
-    logout();
-  };
+    console.log('vai da logout()')
+    logout(false)
+  }
 
   function getUserId(tokenValidated) {
     try {
-      const decoded = jwtDecode(tokenValidated);
+      const decoded = jwtDecode(tokenValidated)
 
       const userId =
         decoded[
           'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'
-        ];
-      console.log('userId no login:', userId);
-      setUser(userId);
+        ]
+      console.log('userId no login:', userId)
+      setUser(userId)
     } catch (error) {
-      throw error;
+      throw error
     }
   }
 
   function isTokenValid(tokenToValidate) {
     try {
-      const decoded = jwtDecode(tokenToValidate);
+      const decoded = jwtDecode(tokenToValidate)
 
-      if (!decoded.exp) return false;
+      if (!decoded.exp) return false
 
-      const now = Math.floor(Date.now() / 1000);
+      const now = Math.floor(Date.now() / 1000)
 
-      return decoded.exp > now; // true se ainda não expirou
+      return decoded.exp > now // true se ainda não expirou
     } catch (e) {
-      throw e; // token inválido (mal formado)
+      throw e // token inválido (mal formado)
     }
   }
 
-  const logout = async () => {
+  const logout = async (redirecionaLogin) => {
     if (!token || !isTokenValid(token)) {
-      console.log('vai remover o token:', token);
+      AsyncStorage.removeItem('token')
+      setToken(null)
+      setUser(null)
+      console.log('redirecionaLogin', redirecionaLogin)
 
-      AsyncStorage.removeItem('token');
-      setToken(null);
-      setUser(null);
-      navigate('Login');
+      if (redirecionaLogin) navigate('Login')
     }
-  };
+  }
+
+  const cadastraUserName = (usuario) => {
+    return createUserName(usuario)
+      .then(async (resp) => {
+        return resp
+      })
+      .catch((error) => {
+        logout(true)
+        throw error
+      })
+  }
+
+  const cadastraPassword = (usuario) => {
+    return updateUserPassword(usuario)
+      .then(async (resp) => {
+        return resp
+      })
+      .catch((error) => {
+        logout(true)
+        throw error
+      })
+  }
 
   return (
     <LoginContext.Provider
       value={{
         token,
         user,
+        phoneNumber,
+        password,
         efetuaLogin,
         getToken,
         isTokenValid,
+        // verificarCodigo,
+        verificaTelefone,
+        setPhoneNumber,
+        setPassword,
         logout,
+        cadastraUserName,
+        cadastraPassword,
       }}
     >
       {children}
     </LoginContext.Provider>
-  );
+  )
 }

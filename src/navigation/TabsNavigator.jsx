@@ -1,38 +1,57 @@
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import React from 'react';
-import { createStaticNavigation } from '@react-navigation/native';
-import { Screen } from 'react-native-screens';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import MeusTramposScreen from '../screens/trampo/MeusTramposScreen';
-import TramposDisponiveisScreen from '../screens/trampo/TramposDisponiveisScreen';
-import TramposAceitosScreen from '../screens/trampo/TramposAceitosScreen';
-import { TramposProvider } from '../context/TrampoProvider';
-import AddTrampoScreen from '../screens/trampo/AddTrampoScreen';
-import HomeIcon from '../components/Ionicons/homeIcon';
-import useTrampoContext from '../context/useTramposContext';
-const Tab = createBottomTabNavigator();
-const Stack = createNativeStackNavigator();
+import { createNativeStackNavigator } from '@react-navigation/native-stack'
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
+import MeusTramposScreen from '../screens/trampo/MeusTramposScreen'
+import TramposDisponiveisScreen from '../screens/trampo/TramposDisponiveisScreen'
+import TramposAceitosScreen from '../screens/trampo/TramposAceitosScreen'
+import { TramposProvider } from '../context/TrampoProvider'
+import HomeIcon from '../components/Ionicons/homeIcon'
+import useTrampoContext from '../context/useTramposContext'
+import AddTrampoHorariosScreen from '../screens/trampo/AddTrampoHorariosScreen'
+import { NewTrampoProvider } from '../context/NewTrampoProvider'
+import AddTrampoValoresScreen from '../screens/trampo/AddTrampoValoresScreen'
+import AddTrampoLocalScreen from '../screens/trampo/AddTrampoLocalScreen'
+
+const Tab = createBottomTabNavigator()
+const Stack = createNativeStackNavigator()
+
 const TabIcon = ({ color, size, focused, route }) => {
-  let iconName;
+  let iconName
 
   switch (route.name) {
     case 'MeusTrampos':
-      iconName = focused ? 'home' : 'home-outline';
-      break;
+      iconName = focused ? 'home' : 'home-outline'
+      break
     case 'TramposDisponiveis':
-      iconName = focused ? 'list' : 'list-outline';
-      break;
+      iconName = focused ? 'list' : 'list-outline'
+      break
     case 'TramposAceitos':
-      iconName = focused ? 'checkmark-circle' : 'checkmark-circle-outline';
-      break;
+      iconName = focused ? 'checkmark-circle' : 'checkmark-circle-outline'
+      break
   }
-  return <HomeIcon name={iconName} color={'black'} size={size} />;
-};
+  return <HomeIcon name={iconName} color={'black'} size={size} />
+}
 
 const TabRoutes = () => {
-  const { meusTrampos, tramposDisponiveis, tramposAceitos } =
-    useTrampoContext();
+  const { meusTrampos, tramposDisponiveis, tramposAceitos } = useTrampoContext()
+
+  // MEUS: pendente, aceito, aceiteConfirmado, aceiteRejeitado
+  const badgeMeus = meusTrampos.filter((m) =>
+    [1, 2, 4, 5].includes(m.statusTrampo),
+  )
+  const badgeMeusTotal = badgeMeus.length
+
+  // DISPONÍVEIS: pendente
+  const badgeDisponiveis = tramposDisponiveis.filter((m) =>
+    [1].includes(m.statusTrampo),
+  )
+  const badgeDisponiveisTotal = badgeDisponiveis.length
+
+  // ACEITOS: aceiteConfirmado, aceiteRejeitado
+  const badgeAceitos = tramposAceitos.filter((m) =>
+    [4, 5].includes(m.statusTrampo),
+  )
+  const badgeAceitosTotal = badgeAceitos.length
+
   return (
     <Tab.Navigator
       initialRouteName="MeusTrampos"
@@ -50,7 +69,7 @@ const TabRoutes = () => {
         component={MeusTramposScreen}
         options={{
           tabBarLabel: 'Meus',
-          tabBarBadge: meusTrampos.length > 0 ? meusTrampos.length : undefined,
+          tabBarBadge: badgeMeusTotal > 0 ? badgeMeusTotal : undefined,
         }}
       />
       <Tab.Screen
@@ -59,9 +78,7 @@ const TabRoutes = () => {
         options={{
           tabBarLabel: 'Disponíveis',
           tabBarBadge:
-            tramposDisponiveis.length > 0
-              ? tramposDisponiveis.length
-              : undefined,
+            badgeDisponiveisTotal > 0 ? badgeDisponiveisTotal : undefined,
         }}
       />
       <Tab.Screen
@@ -69,21 +86,38 @@ const TabRoutes = () => {
         component={TramposAceitosScreen}
         options={{
           tabBarLabel: 'Aceitos',
-          tabBarBadge:
-            tramposAceitos.length > 0 ? tramposAceitos.length : undefined,
+          tabBarBadge: badgeAceitosTotal > 0 ? badgeAceitosTotal : undefined,
         }}
       />
     </Tab.Navigator>
-  );
-};
+  )
+}
+
+const AddTrampoRoutes = () => {
+  return (
+    <NewTrampoProvider>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen
+          name="AddTrampoHorarios"
+          component={AddTrampoHorariosScreen}
+        />
+        <Stack.Screen
+          name="AddTrampoValores"
+          component={AddTrampoValoresScreen}
+        />
+        <Stack.Screen name="AddTrampoLocal" component={AddTrampoLocalScreen} />
+      </Stack.Navigator>
+    </NewTrampoProvider>
+  )
+}
 
 export default function TabsNavigator() {
   return (
     <TramposProvider>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Tabs" component={TabRoutes} />
-        <Stack.Screen name="AddTrampo" component={AddTrampoScreen} />
+        <Stack.Screen name="AddTrampo" component={AddTrampoRoutes} />
       </Stack.Navigator>
     </TramposProvider>
-  );
+  )
 }

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-const Empty = () => {
+const Empty = ({ text }) => {
   return (
     <View
       style={{
@@ -9,10 +9,10 @@ const Empty = () => {
         alignItems: 'center',
       }}
     >
-      <Text style={styles.text}>Não há trampos disponíveis no momento</Text>
+      <Text style={styles.text}>{text}</Text>
     </View>
-  );
-};
+  )
+}
 
 const styles = StyleSheet.create({
   text: {

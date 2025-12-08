@@ -76,41 +76,56 @@ export const boyConfirmed = trampo => {
   }
 };
 
-export const createTrampo = trampo => {
+export const createTrampo = (trampo) => {
   try {
-    api
+    return api
       .post('/trampo', trampo)
-      .then(res => res)
-      .catch(error => {
-        throw error;
-      });
+      .then((res) => res)
+      .catch((error) => {
+        throw error
+      })
   } catch (error) {
-    throw error;
+    throw error
   }
-};
+}
 
 export const cancelTrampo = (id, trampo) => {
   try {
     api
       .put(`trampo/cancelTrampo/${id}`, trampo)
-      .then(res => res)
-      .catch(error => {
-        throw error;
-      });
+      .then((res) => res)
+      .catch((error) => {
+        throw error
+      })
   } catch (error) {
-    throw error;
+    throw error
   }
-};
+}
 
 export const rejectAccept = (id, trampo) => {
   try {
     api
       .put(`trampo/rejectAccept/${id}`, trampo)
-      .then(res => res)
-      .catch(error => {
-        throw error;
-      });
+      .then((res) => res)
+      .catch((error) => {
+        throw error
+      })
   } catch (error) {
-    throw error;
+    throw error
   }
-};
+}
+
+export const getCities = (ufDispositivo) => {
+  try {
+    return api
+      .get(`/trampo/cidades/${ufDispositivo}`)
+      .then((tramposDisponiveis) => {
+        return tramposDisponiveis
+      })
+      .catch((error) => {
+        return []
+      })
+  } catch (error) {
+    throw error
+  }
+}

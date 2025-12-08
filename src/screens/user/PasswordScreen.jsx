@@ -1,71 +1,103 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react'
 import {
   ActivityIndicator,
+  Animated,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { Controller, useForm } from 'react-hook-form';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-import useLoginContext from '../../context/useLoginContext';
+} from 'react-native'
+import Ionicons from 'react-native-vector-icons/Ionicons'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import MaskInput from 'react-native-mask-input'
+import useLoginContext from '../../context/useLoginContext'
 
-const schema = yup
-  .object({
-    phoneNumber: yup.string().max(11).required('Digite o número de celular'),
-    password: yup.string().required('Digite a senha'),
+const PasswordScreen = ({ navigation }) => {
+  const { phoneNumber, password, setPassword, efetuaLogin } = useLoginContext()
+
+  const [isLoading, setIsLoading] = useState(true)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isFocused, setIsFocused] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+
+  const animated = useRef(new Animated.Value(password ? 1 : 0)).current
+
+  const INPUT_FONT_SIZE = 22
+  const LABEL_FONT_SIZE = 22
+  const TOP_PADDING = -20 // distância quando a label sobe (borda superior)
+  const LEFT_PADDING = 10
+
+  // calcula posição inicial (centro) e final (top)
+  const initialLabelY = 0
+  const finalLabelY = TOP_PADDING - LABEL_FONT_SIZE / 2 - 2
+
+  const animateTo = (toValue) => {
+    Animated.timing(animated, {
+      toValue,
+      duration: 170,
+      useNativeDriver: false,
+    }).start()
+  }
+  useEffect(() => {
+    if (password) animateTo(1)
+    else if (!isFocused) animateTo(0)
+  }, [password, isFocused])
+
+  const handleFocus = () => {
+    setIsFocused(true)
+    animateTo(1)
+  }
+
+  const handleBlur = () => {
+    setIsFocused(false)
+    if (!password) animateTo(0)
+  }
+
+  const translateY = animated.interpolate({
+    inputRange: [0, 1],
+    outputRange: [initialLabelY, finalLabelY],
   })
-  .required();
 
-const LoginScreen = ({ navigation }) => {
-  const { efetuaLogin } = useLoginContext();
-  const phoneNumberRef = useRef(null);
+  const fontSize = animated.interpolate({
+    inputRange: [0, 1],
+    outputRange: [INPUT_FONT_SIZE, LABEL_FONT_SIZE],
+  })
 
-  const [isLoading, setIsLoading] = useState(true);
-
-  const {
-    control,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-    reset,
-  } = useForm({
-    resolver: yupResolver(schema),
-    defaultValues: {
-      phoneNumber: '',
-      password: '',
-    },
-  });
+  const labelColor = animated.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#999', isFocused ? '#666' : '#666'],
+  })
 
   useEffect(() => {
-    setIsLoading(false);
-  }, []);
+    setIsLoading(false)
+  }, [])
 
-  useEffect(() => {
-    if (!isLoading) {
-      phoneNumberRef.current.focus();
-    }
-  }, [isLoading]);
-
-  const onSubmit = async usuario => {
+  const onSubmit = async () => {
     try {
-      setIsLoading(true);
-      await efetuaLogin(usuario)
+      console.log('onSubmit')
+
+      setIsLoading(true)
+      setIsSubmitting(true)
+      await efetuaLogin({ phoneNumber, password })
         .then(() => {
-          navigation.navigate('Tabs');
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'Tabs', params: { screen: 'MeusTrampos' } }],
+          })
         })
-        .catch(erro => {
-          setIsLoading(false);
-        });
+        .catch((erro) => {
+          throw new Error('Erro em Password', erro)
+        })
+        .finally(() => {
+          setIsLoading(false)
+          setIsSubmitting(false)
+        })
     } catch (error) {
-      setIsLoading(false);
-      reset();
-      console.log(`error onSubmit ${error}`);
-      throw error;
+      setIsLoading(false)
+      console.log(`error onSubmit ${error}`)
+      throw error
     }
-  };
+  }
 
   if (isLoading) {
     return (
@@ -73,83 +105,78 @@ const LoginScreen = ({ navigation }) => {
         <ActivityIndicator size="large" color="#0000ff" />
         <Text>Entrando...</Text>
       </View>
-    );
+    )
   }
 
   return (
     <SafeAreaView style={styles.safeAreaViewStyle} edges={['top']}>
       <View style={styles.container}>
         <View style={styles.inner}>
-          <Text style={styles.title}>Login</Text>
-          <Controller
-            control={control}
-            name="phoneNumber"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <>
-                <TextInput
-                  ref={phoneNumberRef}
-                  placeholder="Celular"
-                  autoComplete="cc-number"
-                  keyboardType="number-pad"
-                  maxLength={11}
-                  onBlur={onBlur}
-                  onChangeText={text => {
-                    const onlyNums = text.replace(/[^0-9]/g, '');
-                    onChange(onlyNums);
-                  }}
-                  value={value}
-                  textContentType="telephoneNumber"
-                  style={styles.controles}
-                  importantForAutofill="yes"
-                />
-                {errors.local && (
-                  <Text style={styles.textError}>{errors.local.message}</Text>
-                )}
-              </>
-            )}
-          />
-          <Controller
-            control={control}
-            name="password"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <>
-                <TextInput
-                  placeholder="Senha"
-                  autoCapitalize="words"
-                  keyboardType="default"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                  style={styles.controles}
-                />
-                {errors.horarioInicio && (
-                  <Text style={styles.textError}>
-                    {errors.horarioInicio.message}
-                  </Text>
-                )}
-              </>
-            )}
-          />
-          <TouchableOpacity
-            onPress={handleSubmit(onSubmit)}
-            disabled={isSubmitting}
-            style={styles.buttonEntrar}
+          <Text style={styles.title}>Coloque sua senha</Text>
+          <Text style={styles.subTitle}>Para continuar, informe sua senha</Text>
+
+          <Animated.View
+            style={[
+              styles.containerAnimated,
+              {
+                borderWidth: animated.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [1.5, 2.5],
+                }),
+                borderColor: animated.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: ['#35383920', '#35383990'],
+                }),
+              },
+            ]}
           >
+            <Animated.Text
+              numberOfLines={1}
+              style={[
+                styles.label,
+                {
+                  left: LEFT_PADDING,
+                  transform: [{ translateY }],
+                  fontSize,
+                  color: labelColor,
+                  paddingHorizontal: 4,
+                },
+              ]}
+            >
+              Senha
+            </Animated.Text>
+            <View style={styles.innerMaskInput}>
+              <MaskInput
+                style={styles.input}
+                value={password}
+                onChangeText={(text) => setPassword(text)}
+                onFocus={handleFocus}
+                onBlur={handleBlur}
+                maxLength={16}
+                secureTextEntry={!showPassword}
+              />
+              <TouchableOpacity
+                style={{ paddingRight: 8 }}
+                onPress={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? (
+                  <Ionicons name={'eye-off-outline'} color={'#555'} size={24} />
+                ) : (
+                  <Ionicons name={'eye-outline'} color={'#555'} size={24} />
+                )}
+              </TouchableOpacity>
+            </View>
+          </Animated.View>
+          <TouchableOpacity onPress={onSubmit} style={styles.buttonEntrar}>
             <Text style={styles.buttonText}>
-              {isSubmitting ? 'Entrando...' : 'Entrar'}
+              {isSubmitting ? 'Entrando...' : 'Continuar'}
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('signup')}
-            style={styles.buttonSignUp}
-          >
-            <Text style={styles.buttonText}>{'Cadastre-se'}</Text>
           </TouchableOpacity>
         </View>
       </View>
     </SafeAreaView>
-  );
-};
+  )
+}
 
 const styles = StyleSheet.create({
   safeAreaViewStyle: {
@@ -160,6 +187,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
+    backgroundColor: '#FFF',
   },
   inner: {
     flex: 1,
@@ -167,30 +195,59 @@ const styles = StyleSheet.create({
     width: '90%',
     gap: 8,
   },
-  controles: {
-    height: 44,
-    borderWidth: 1,
-    borderRadius: 6,
-    padding: 8,
+  label: {
+    position: 'absolute',
+    // zIndex para ficar acima do input
+    zIndex: 10,
     backgroundColor: '#FFF',
+    top: 15,
+  },
+  containerAnimated: {
+    // marginVertical: 8,
+    // paddingTop: 14,
+    // paddingBottom: 6,
+    // flexDirection: 'row',
+    borderRadius: 6,
+    marginVertical: 10,
+    paddingTop: 3,
+    paddingBottom: 3,
+    paddingHorizontal: 6, // espaço interno para texto e label
+    backgroundColor: '#fff',
+  },
+  innerMaskInput: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    // alignSelf: 'flex-end',
+  },
+  input: {
+    flex: 1,
+    borderWidth: 0,
+    // borderColor: '#999',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 22,
+    // fontWeight: 'bold',
+    color: '#35383980',
+    backgroundColor: '#fff',
   },
   title: {
-    color: '#FFF',
-    fontSize: 26,
-    textAlign: 'center',
+    color: '#111827',
+    fontSize: 24,
+    // textAlign: 'center',
     paddingTop: 18,
+    fontWeight: 'bold',
   },
-  buttonSignUp: {
-    marginTop: 12,
-    height: 44,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#595b5a',
+  subTitle: {
+    color: '#111827',
+    fontSize: 16,
+    // textAlign: 'center',
+    // paddingTop: 4,
+    paddingBottom: 18,
   },
   buttonEntrar: {
     marginTop: 12,
-    height: 44,
+    height: 48,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
@@ -198,10 +255,8 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: '#FFF',
+    fontWeight: 'bold',
   },
-  textError: {
-    color: '#800000',
-  },
-});
+})
 
-export default LoginScreen;
+export default PasswordScreen

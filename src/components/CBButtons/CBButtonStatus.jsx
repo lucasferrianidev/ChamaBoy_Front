@@ -106,16 +106,16 @@ const CBButtonStatus = ({
 
   const StatusConfigCancelamento = {
     Pendente: {
-      label: "Cancelar",
-      backgroundColor: "#e81416",
-      textColor: "#FFFAFA",
+      label: 'Cancelar Trampo',
+      backgroundColor: '#e81416',
+      textColor: '#FFFAFA',
     },
     Aceito: {
-      label: "Rejeitar Aceite",
-      backgroundColor: "#e81416",
-      textColor: "#FFFAFA",
+      label: 'Rejeitar Boy',
+      backgroundColor: '#e81416',
+      textColor: '#FFFAFA',
     },
-  };
+  }
 
   const config = proprietario
     ? cancelar

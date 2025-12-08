@@ -6,8 +6,8 @@ export interface Trampo {
     horarioFim: Date;
     diaria: number;
     janta: string;
-    taxaMin: number;
-    taxaMax: number;
+    taxaMinima: number;
+    taxaMaxima: number;
     cidade: string;
     statusTrampo: number;
     userId: string;

@@ -1,20 +1,14 @@
-import { useEffect } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import useLoginContext from '../context/useLoginContext';
 
 export default function HomeScreen({ navigation }) {
-  const { isTokenValid, logout, token, getToken } = useLoginContext();
-
-  useEffect(() => {
-    getToken();
-  }, []);
+  const { isTokenValid, logout, token } = useLoginContext();
 
   const entrar = () => {
     if (token && isTokenValid(token)) {
       navigation.navigate('Tabs');
     } else {
-      logout();
-      navigation.navigate('Login');
+      logout(true);
     }
   };
 

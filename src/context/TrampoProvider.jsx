@@ -7,49 +7,41 @@ import {
   cancelTrampo,
   createTrampo,
   getAceitos,
+  getCities,
   getMyTrampos,
   getTramposDisponiveis,
   rejectAccept,
-} from '../services/tramposService';
-import useLoginContext from './useLoginContext';
-import useNotificationContext from './useNotificationContext';
-import { UpdateStatusTrampoDto } from '../data/dtos/UpdateStatusTrampoDto';
-export const TrampoContext = createContext();
+} from '../services/tramposService'
+import useLoginContext from './useLoginContext'
+import useNotificationContext from './useNotificationContext'
+import { UpdateStatusTrampoDto } from '../data/dtos/UpdateStatusTrampoDto'
+export const TrampoContext = createContext()
 
 export function TramposProvider({ children }) {
-  const [appState, setAppState] = useState(AppState.currentState);
-  const [tramposDisponiveis, setTramposDisponiveis] = useState([]);
-  const [meusTrampos, setMeusTrampos] = useState([]);
-  const [tramposAceitos, setTramposAceitos] = useState([]);
+  const [appState, setAppState] = useState(AppState.currentState)
+  const [tramposDisponiveis, setTramposDisponiveis] = useState([])
+  const [meusTrampos, setMeusTrampos] = useState([])
+  const [tramposAceitos, setTramposAceitos] = useState([])
 
-  const { user } = useLoginContext();
-  console.log('User do contexto:', user);
-  const { enviarNotificacao } = useNotificationContext();
+  const { user } = useLoginContext()
+  console.log('User do contexto:', user)
+  const { enviarNotificacao } = useNotificationContext()
 
   useEffect(() => {
-    const onTrampoCriado = novoTrampo => {
-      console.log('novoTrampo ===>: ', novoTrampo);
-      Alert.alert('user', `estado user: ${user}`);
-
+    const onTrampoCriado = (novoTrampo) => {
       if (novoTrampo.userId === user) {
-        Alert.alert('Vai adicionar');
-
-        setMeusTrampos(prev => {
-          return [novoTrampo, ...prev];
-        });
-        return;
+        setMeusTrampos((prev) => {
+          return [novoTrampo, ...prev]
+        })
+        return
       }
-      setTramposDisponiveis(prev => [novoTrampo, ...prev]);
-    };
+      setTramposDisponiveis((prev) => [novoTrampo, ...prev])
+    }
 
-    const onStatusTrampoAceitou = trampoAtualizado => {
-      // se o trampo atualizado for do usuário logado entao atualiza meusTrampos
-      console.log('StatusTrampoAceitou trampoAtualizado: ', trampoAtualizado);
-      console.log('user logado: ', user);
-
+    const onStatusTrampoAceitou = (trampoAtualizado) => {
       if (trampoAtualizado.userId === user) {
-        setMeusTrampos(prev =>
-          prev.map(p =>
+        setMeusTrampos((prev) =>
+          prev.map((p) =>
             p.id === trampoAtualizado.id
               ? {
                   ...p,
@@ -59,21 +51,21 @@ export function TramposProvider({ children }) {
                 }
               : p,
           ),
-        );
+        )
         enviarNotificacao({
           userIdDestination: trampoAtualizado.userId,
           title: 'Chama Boy!!!',
           body: 'Seu trampo foi aceito',
-        });
+        })
       } else if (trampoAtualizado.userIdAceitou === user) {
-        setTramposAceitos(prev => [trampoAtualizado, ...prev]);
-        setTramposDisponiveis(prev =>
-          prev.filter(p => !(p.id === trampoAtualizado.id)),
-        );
+        setTramposAceitos((prev) => [trampoAtualizado, ...prev])
+        setTramposDisponiveis((prev) =>
+          prev.filter((p) => !(p.id === trampoAtualizado.id)),
+        )
       } else {
-        setTramposDisponiveis(prev =>
+        setTramposDisponiveis((prev) =>
           prev
-            .map(p =>
+            .map((p) =>
               p.id === trampoAtualizado.id
                 ? {
                     ...p,
@@ -84,16 +76,17 @@ export function TramposProvider({ children }) {
                 : p,
             )
             .filter(
-              p => !(p.id === trampoAtualizado.id && p.userIdAceitou !== user),
+              (p) =>
+                !(p.id === trampoAtualizado.id && p.userIdAceitou !== user),
             ),
-        );
+        )
       }
-    };
+    }
 
-    const onStatusTrampoConfirmado = trampoAtualizado => {
+    const onStatusTrampoConfirmado = (trampoAtualizado) => {
       if (trampoAtualizado.userId === user) {
-        setMeusTrampos(prev =>
-          prev.map(p =>
+        setMeusTrampos((prev) =>
+          prev.map((p) =>
             p.id === trampoAtualizado.id
               ? {
                   ...p,
@@ -103,10 +96,10 @@ export function TramposProvider({ children }) {
                 }
               : p,
           ),
-        );
+        )
       } else if (trampoAtualizado.userIdAceitou === user) {
-        setTramposAceitos(prev =>
-          prev.map(p =>
+        setTramposAceitos((prev) =>
+          prev.map((p) =>
             p.id === trampoAtualizado.id
               ? {
                   ...p,
@@ -116,19 +109,19 @@ export function TramposProvider({ children }) {
                 }
               : p,
           ),
-        );
+        )
         enviarNotificacao({
           userIdDestination: trampoAtualizado.userIdAceitou,
           title: 'Chama Boy!!!',
           body: 'O trampo foi confirmado!',
-        });
+        })
       }
-    };
+    }
 
-    const onStatusTrampoCancelado = trampoAtualizado => {
+    const onStatusTrampoCancelado = (trampoAtualizado) => {
       if (trampoAtualizado.userId === user) {
-        setMeusTrampos(prev =>
-          prev.map(p =>
+        setMeusTrampos((prev) =>
+          prev.map((p) =>
             p.id === trampoAtualizado.id
               ? {
                   ...p,
@@ -138,10 +131,10 @@ export function TramposProvider({ children }) {
                 }
               : p,
           ),
-        );
+        )
       } else if (trampoAtualizado.userIdAceitou === user) {
-        setTramposAceitos(prev =>
-          prev.map(p =>
+        setTramposAceitos((prev) =>
+          prev.map((p) =>
             p.id === trampoAtualizado.id
               ? {
                   ...p,
@@ -151,18 +144,18 @@ export function TramposProvider({ children }) {
                 }
               : p,
           ),
-        );
+        )
       } else {
-        setTramposDisponiveis(prev =>
-          prev.filter(p => !(p.id === trampoAtualizado.id)),
-        );
+        setTramposDisponiveis((prev) =>
+          prev.filter((p) => !(p.id === trampoAtualizado.id)),
+        )
       }
-    };
+    }
 
-    const onStatusTrampoRejeitado = trampoAtualizado => {
+    const onStatusTrampoRejeitado = (trampoAtualizado) => {
       if (trampoAtualizado.userId === user) {
-        setMeusTrampos(prev =>
-          prev.map(p =>
+        setMeusTrampos((prev) =>
+          prev.map((p) =>
             p.id === trampoAtualizado.id
               ? {
                   ...p,
@@ -172,15 +165,15 @@ export function TramposProvider({ children }) {
                 }
               : p,
           ),
-        );
+        )
         enviarNotificacao({
           userIdDestination: trampoAtualizado.userIdAceitou,
           title: 'Chama Boy!!!',
           body: 'O boy rejeitou o trampo',
-        });
+        })
       } else {
-        setTramposAceitos(prev =>
-          prev.map(p =>
+        setTramposAceitos((prev) =>
+          prev.map((p) =>
             p.id === trampoAtualizado.id
               ? {
                   ...p,
@@ -190,15 +183,15 @@ export function TramposProvider({ children }) {
                 }
               : p,
           ),
-        );
+        )
       }
-    };
+    }
 
-    const onStatusTrampoEmAndamentoTerminado = tramposAtualizados => {
-      tramposAtualizados.map(trampoAtualizado => {
+    const onStatusTrampoEmAndamentoTerminado = (tramposAtualizados) => {
+      tramposAtualizados.map((trampoAtualizado) => {
         if (trampoAtualizado.userId === user) {
-          setMeusTrampos(prev =>
-            prev.map(p =>
+          setMeusTrampos((prev) =>
+            prev.map((p) =>
               p.id === trampoAtualizado.id
                 ? {
                     ...p,
@@ -207,10 +200,10 @@ export function TramposProvider({ children }) {
                   }
                 : p,
             ),
-          );
+          )
         } else if (trampoAtualizado.userIdAceitou === user) {
-          setTramposAceitos(prev =>
-            prev.map(p =>
+          setTramposAceitos((prev) =>
+            prev.map((p) =>
               p.id === trampoAtualizado.id
                 ? {
                     ...p,
@@ -219,154 +212,145 @@ export function TramposProvider({ children }) {
                   }
                 : p,
             ),
-          );
+          )
         }
-      });
-    };
+      })
+    }
+
     async function start() {
       try {
-        SignalRService.on('TrampoCriado', onTrampoCriado);
+        SignalRService.on('TrampoCriado', onTrampoCriado)
 
-        SignalRService.on('StatusTrampoAceitou', onStatusTrampoAceitou);
+        SignalRService.on('StatusTrampoAceitou', onStatusTrampoAceitou)
 
-        SignalRService.on('StatusTrampoConfirmado', onStatusTrampoConfirmado);
+        SignalRService.on('StatusTrampoConfirmado', onStatusTrampoConfirmado)
 
-        SignalRService.on('StatusTrampoCancelado', onStatusTrampoCancelado);
+        SignalRService.on('StatusTrampoCancelado', onStatusTrampoCancelado)
 
-        SignalRService.on('StatusTrampoRejeitado', onStatusTrampoRejeitado);
+        SignalRService.on('StatusTrampoRejeitado', onStatusTrampoRejeitado)
 
         SignalRService.on(
           'StatusTrampoEmAndamentoTerminado',
           onStatusTrampoEmAndamentoTerminado,
-        );
-        await SignalRService.connect();
+        )
+        await SignalRService.connect()
       } catch (error) {
-        // console.log('no start deu erro: ', error);
-        throw error;
+        throw error
       }
     }
 
-    start();
+    start()
 
-    const subscription = AppState.addEventListener('change', nextAppState => {
-      // console.log('AppState mudou para:', nextAppState);
-      setAppState(nextAppState);
-    });
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      setAppState(nextAppState)
+    })
 
     return () => {
-      SignalRService.off('TrampoCriado', onTrampoCriado);
-      SignalRService.off('StatusTrampoAceitou', onStatusTrampoAceitou);
-      SignalRService.off('StatusTrampoConfirmado', onStatusTrampoConfirmado);
-      SignalRService.off('StatusTrampoCancelado', onStatusTrampoCancelado);
-      SignalRService.off('StatusTrampoRejeitado', onStatusTrampoRejeitado);
+      SignalRService.off('TrampoCriado', onTrampoCriado)
+      SignalRService.off('StatusTrampoAceitou', onStatusTrampoAceitou)
+      SignalRService.off('StatusTrampoConfirmado', onStatusTrampoConfirmado)
+      SignalRService.off('StatusTrampoCancelado', onStatusTrampoCancelado)
+      SignalRService.off('StatusTrampoRejeitado', onStatusTrampoRejeitado)
       SignalRService.off(
         'StatusTrampoEmAndamentoTerminado',
         onStatusTrampoEmAndamentoTerminado,
-      );
-      subscription.remove();
-    };
-  }, []);
+      )
+      subscription.remove()
+    }
+  }, [])
 
   useEffect(() => {
-    if (appState === 'background') {
-      // console.log('App foi para o background!');
-    } else if (appState === 'active') {
-      // console.log('App voltou para o foreground!');
-      atualizaDados();
+    if (appState === 'active') {
+      atualizaDados()
     }
-  }, [appState]);
+  }, [appState])
 
   const atualizaDados = async () => {
-    // console.log('Atualizando dados...');
-
-    await getTrampos();
-    await getMeusTrampos();
-    await getTramposAceitos();
-  };
+    await getTrampos()
+    await getMeusTrampos()
+    await getTramposAceitos()
+  }
 
   const getTrampos = async () => {
     try {
-      await getTramposDisponiveis().then(trampos => {
-        setTramposDisponiveis(trampos.data ?? []);
-      });
+      await getTramposDisponiveis().then((trampos) => {
+        setTramposDisponiveis(trampos.data ?? [])
+      })
     } catch (error) {
-      throw error;
+      throw error
     }
-  };
+  }
 
   const getTramposAceitos = async () => {
     try {
-      await getAceitos().then(trampos => {
-        setTramposAceitos(trampos.data ?? []);
-      });
+      await getAceitos().then((trampos) => {
+        setTramposAceitos(trampos.data ?? [])
+      })
     } catch (error) {
-      throw error;
+      throw error
     }
-  };
+  }
 
   const getMeusTrampos = async () => {
     try {
-      await getMyTrampos().then(trampos => {
+      await getMyTrampos().then((trampos) => {
         // console.log('getMyTrampos: ', trampos.data);
 
-        setMeusTrampos(trampos.data ?? []);
-      });
+        setMeusTrampos(trampos.data ?? [])
+      })
     } catch (error) {
-      throw error;
+      throw error
     }
-  };
+  }
 
-  const aceitouTrampo = trampo => {
+  const aceitouTrampo = (trampo) => {
     try {
       // console.log('acceptedTrampo: ', trampo);
 
-      acceptedTrampo(trampo);
+      acceptedTrampo(trampo)
     } catch (error) {
-      throw error;
+      throw error
     }
-  };
+  }
 
-  const confirmarBoy = async trampo => {
+  const confirmarBoy = async (trampo) => {
     try {
-      boyConfirmed(trampo);
+      boyConfirmed(trampo)
     } catch (error) {
-      throw error;
+      throw error
     }
-  };
+  }
 
-  const cancelarTrampo = async trampo => {
+  const cancelarTrampo = async (trampo) => {
     try {
-      cancelTrampo(trampo.id, trampo);
+      cancelTrampo(trampo.id, trampo)
     } catch (error) {
-      throw error;
+      throw error
     }
-  };
+  }
 
-  const rejeitarTrampo = async trampo => {
+  const rejeitarTrampo = async (trampo) => {
     try {
-      rejectAccept(trampo.id, trampo);
+      rejectAccept(trampo.id, trampo)
     } catch (error) {
-      throw error;
+      throw error
     }
-  };
+  }
 
-  const addTrampo = trampo => {
+  const addTrampo = (trampo) => {
     try {
-      createTrampo(trampo);
-      // setMeusTrampos((oldState) => {
-      //   if (!oldState) {
-      //     return [trampo];
-      //   }
-      //   return [...oldState, trampo];
-      // });
-    } catch (error) {
-      throw error;
-    }
-  };
+      console.log('trampo => ', JSON.stringify(trampo))
 
-  const deleteTrampo = id => {
-    setTramposDisponiveis(tramposDisponiveis.filter(t => t.id !== id));
-  };
+      return createTrampo(trampo)
+    } catch (error) {
+      console.log('addTrampo', error)
+      throw error
+    }
+  }
+
+  const deleteTrampo = (id) => {
+    setTramposDisponiveis(tramposDisponiveis.filter((t) => t.id !== id))
+  }
 
   return (
     <TrampoContext.Provider
@@ -389,5 +373,5 @@ export function TramposProvider({ children }) {
     >
       {children}
     </TrampoContext.Provider>
-  );
+  )
 }

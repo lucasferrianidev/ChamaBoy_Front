@@ -1,12 +1,16 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-const Header = ({ title }) => {
+const Header = ({ title, style }) => {
   return (
-    <View style={{ marginBottom: 16 }}>
-      <Text style={styles.title}>{title}</Text>
-    </View>
-  );
-};
+    <>
+      {title && (
+        <View style={style}>
+          <Text style={styles.title}>{title}</Text>
+        </View>
+      )}
+    </>
+  )
+}
 
 const styles = StyleSheet.create({
   title: {
@@ -16,6 +20,6 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     fontWeight: '600',
   },
-});
+})
 
 export default Header;

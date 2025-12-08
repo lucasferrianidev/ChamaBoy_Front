@@ -1,32 +1,30 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react'
 import {
   ActivityIndicator,
   StyleSheet,
   Text,
   View,
   FlatList,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { navigate } from '../../navigation/RootNavigation';
-import CardTrampo from '../../components/CardTrampo';
-import useTrampoContext from '../../context/useTramposContext';
-import FabButton from '../../components/FabButton';
-import Separator from '../../components/FlatList/Separator';
-import Header from '../../components/FlatList/Header';
-import Empty from '../../components/FlatList/Empty';
+} from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { navigate } from '../../navigation/RootNavigation'
+import CardTrampo from '../../components/CardTrampo'
+import useTrampoContext from '../../context/useTramposContext'
+import FabButton from '../../components/FabButton'
+import Separator from '../../components/FlatList/Separator'
+import Header from '../../components/FlatList/Header'
+import Empty from '../../components/FlatList/Empty'
 
 export default function TramposAceitosScreen() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [isLoading, setIsLoading] = useState(true)
 
-  const { tramposAceitos, getTramposAceitos } = useTrampoContext();
+  const { tramposAceitos, getTramposAceitos } = useTrampoContext()
 
-  const flatListTopoRef = useRef(null);
+  const flatListTopoRef = useRef(null)
 
   useEffect(() => {
-    getTramposAceitos();
-  }, []);
+    getTramposAceitos()
+  }, [])
 
   useEffect(() => {
     if (
@@ -34,24 +32,11 @@ export default function TramposAceitosScreen() {
       tramposAceitos !== undefined &&
       Array.isArray(tramposAceitos)
     ) {
-      setIsLoading(false);
+      setIsLoading(false)
     }
-  }, [tramposAceitos]);
+  }, [tramposAceitos])
 
-  const handleTrampoPress = trampo => {};
-
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-
-    setTimeout(async () => {
-      await getTramposAceitos();
-      setRefreshing(false);
-    }, 1000);
-    Toast.show({
-      type: 'success',
-      text1: 'Trampos atualizados! ✅',
-    });
-  }, [getTramposAceitos]);
+  const handleTrampoPress = (trampo) => {}
 
   if (isLoading) {
     return (
@@ -59,7 +44,7 @@ export default function TramposAceitosScreen() {
         <ActivityIndicator size="large" color="#0000ff" />
         <Text>Carregando...</Text>
       </View>
-    );
+    )
   }
 
   return (
@@ -67,8 +52,6 @@ export default function TramposAceitosScreen() {
       <View style={styles.inner}>
         <FlatList
           data={tramposAceitos}
-          // refreshing={refreshing}
-          // onRefresh={onRefresh}
           style={{ flex: 1 }}
           contentContainerStyle={{ flexGrow: 1 }}
           ref={flatListTopoRef}
@@ -79,15 +62,23 @@ export default function TramposAceitosScreen() {
               onPress={() => handleTrampoPress(item)}
             />
           )}
-          keyExtractor={trampo => trampo.id}
+          keyExtractor={(trampo) => trampo.id}
           ItemSeparatorComponent={Separator}
-          ListHeaderComponent={<Header title="Aceitos" />}
-          ListEmptyComponent={!isLoading ? Empty : null}
+          ListHeaderComponent={
+            <Header title="Aceitos" style={{ marginBottom: 16 }} />
+          }
+          ListEmptyComponent={
+            !isLoading ? (
+              <Empty text="Você ainda não aceitou nenhum trampo" />
+            ) : null
+          }
         />
       </View>
-      <FabButton onPress={() => navigate('AddTrampo')} />
+      <FabButton
+        onPress={() => navigate('AddTrampo', { screen: 'AddTrampoHorarios' })}
+      />
     </SafeAreaView>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -102,7 +93,6 @@ const styles = StyleSheet.create({
   },
   inner: {
     flex: 1,
-    // alignItems: "center",
     justifyContent: 'flex-start',
   },
   title: {
@@ -120,7 +110,6 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flex: 1,
-    flexGrow: 1, // Permite que o conteúdo cresça e ocupe o espaço
-    // padding: 20,
+    flexGrow: 1,
   },
-});
+})
