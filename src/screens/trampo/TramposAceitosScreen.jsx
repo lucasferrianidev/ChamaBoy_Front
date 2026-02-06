@@ -64,9 +64,7 @@ export default function TramposAceitosScreen() {
           )}
           keyExtractor={(trampo) => trampo.id}
           ItemSeparatorComponent={Separator}
-          ListHeaderComponent={
-            <Header title="Aceitos" style={{ marginBottom: 16 }} />
-          }
+          ListHeaderComponent={<Header title="Aceitos" />}
           ListEmptyComponent={
             !isLoading ? (
               <Empty text="Você ainda não aceitou nenhum trampo" />

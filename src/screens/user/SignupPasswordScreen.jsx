@@ -385,32 +385,33 @@ const SignupPasswordScreen = ({ navigation }) => {
               </TouchableOpacity>
             </Animated.View>
             <View>
-              {!passwordValidRePassword && (
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Ionicons
-                    name={
-                      passwordValidRePassword
-                        ? 'checkmark-circle-outline'
-                        : 'close-circle-outline'
-                    }
-                    color={'#555'}
-                    size={24}
-                    style={[
-                      styles.validMinLength,
-                      passwordValidRePassword && { color: '#008000' },
-                    ]}
-                  />
-                  <Text
-                    style={[
-                      styles.validMinLength,
-                      { paddingLeft: 4 },
-                      passwordValidRePassword && { color: '#008000' },
-                    ]}
-                  >
-                    As senhas não são iguais
-                  </Text>
-                </View>
-              )}
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Ionicons
+                  name={
+                    passwordValidRePassword
+                      ? 'checkmark-circle-outline'
+                      : 'close-circle-outline'
+                  }
+                  color={'#555'}
+                  size={24}
+                  style={[
+                    styles.validRePassword,
+                    passwordValidRePassword && { color: '#008000' },
+                  ]}
+                />
+
+                <Text
+                  style={[
+                    styles.validRePassword,
+                    { paddingLeft: 4 },
+                    passwordValidRePassword && { color: '#008000' },
+                  ]}
+                >
+                  {passwordValidRePassword
+                    ? 'As senhas são iguais'
+                    : 'As senhas não são iguais'}
+                </Text>
+              </View>
             </View>
           </View>
           <TouchableOpacity
@@ -562,6 +563,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   validCharEspecial: {
+    paddingLeft: 20,
+    color: '#FF0000',
+    fontSize: 12,
+  },
+  validRePassword: {
     paddingLeft: 20,
     color: '#FF0000',
     fontSize: 12,

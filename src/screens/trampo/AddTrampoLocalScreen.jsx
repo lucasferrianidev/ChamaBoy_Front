@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
-  Animated,
   StyleSheet,
   Text,
   TextInput,
@@ -12,34 +11,16 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import useNewTrampoContext from '../../context/useNewTramposContext'
 import { useIsFocused } from '@react-navigation/native'
 import CidadeAutocomplete from '../../components/CBInputs/CidadeAutoComplete'
+import { AnimatedInputWrapper } from '../../components/CBInputs/AnimatedInputWrapper'
 
 const AddTrampoLocalScreen = ({ navigation }) => {
-  const { local, cidade, setLocal, criaNovoTrampo } = useNewTrampoContext()
+  const { local, codIbge, setLocal } = useNewTrampoContext()
 
   const [isLoading, setIsLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isFocusedLocal, setIsFocusedLocal] = useState('')
   const [valoresPreenchidos, setValoresPreenchidos] = useState(false)
 
-  const animatedLocal = useRef(new Animated.Value(local ? 1 : 0)).current
-
-  const INPUT_FONT_SIZE = 22
-  const LABEL_FONT_SIZE = 22
-  const TOP_PADDING = -20
-  const LEFT_PADDING = 10
-
-  const initialLabelY = 0
-  const finalLabelY = TOP_PADDING - LABEL_FONT_SIZE / 2 - 2
-
   const isFocused = useIsFocused()
-
-  const animateToLocal = (toValue) => {
-    Animated.timing(animatedLocal, {
-      toValue,
-      duration: 170,
-      useNativeDriver: false,
-    }).start()
-  }
 
   useEffect(() => {
     setIsLoading(false)
@@ -52,65 +33,15 @@ const AddTrampoLocalScreen = ({ navigation }) => {
   }, [isFocused])
 
   useEffect(() => {
-    setValoresPreenchidos(local && cidade)
-  }, [local, cidade])
-
-  useEffect(() => {
-    if (local) animateToLocal(1)
-    else if (!isFocusedLocal) animateToLocal(0)
-  }, [local, isFocusedLocal])
-
-  const handleFocusLocal = () => {
-    setIsFocusedLocal(true)
-    animateToLocal(1)
-    // if (local === '') {
-    //   setIsFocusedLocal(false)
-    // }
-  }
-
-  const handleBlurLocal = () => {
-    setIsFocusedLocal(false)
-
-    if (!local) {
-      animateToLocal(0)
-      return
-    }
-  }
-
-  const translateYLocal = animatedLocal.interpolate({
-    inputRange: [0, 1],
-    outputRange: [initialLabelY, finalLabelY],
-  })
-
-  const fontSizeLocal = animatedLocal.interpolate({
-    inputRange: [0, 1],
-    outputRange: [INPUT_FONT_SIZE, LABEL_FONT_SIZE],
-  })
-
-  const labelColorLocal = animatedLocal.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['#999', isFocusedLocal ? '#666' : '#666'],
-  })
+    setValoresPreenchidos(local && codIbge)
+  }, [local, codIbge])
 
   const onSubmit = async () => {
     try {
       setIsLoading(true)
       setIsSubmitting(true)
 
-      await criaNovoTrampo()
-        .then(() => {
-          navigation.reset({
-            index: 0,
-            routes: [{ name: 'Tabs', params: { screen: 'MeusTrampos' } }],
-          })
-        })
-        .catch((erro) => {
-          throw new Error('Erro ao cadastrar novo trampo', erro)
-        })
-        .finally(() => {
-          setIsLoading(false)
-          setIsSubmitting(false)
-        })
+      navigation.push('AddTrampoOutros')
     } catch (error) {
       setIsLoading(false)
       console.log(`error onSubmit ${error}`)
@@ -122,7 +53,7 @@ const AddTrampoLocalScreen = ({ navigation }) => {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
         <ActivityIndicator size="large" color="#0000ff" />
-        <Text>Publicando...</Text>
+        <Text>Carregando...</Text>
       </View>
     )
   }
@@ -136,47 +67,31 @@ const AddTrampoLocalScreen = ({ navigation }) => {
             Informe o local e a cidade do trampo
           </Text>
 
-          <Animated.View
-            style={[
-              styles.containerInput,
-              {
-                borderWidth: animatedLocal.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [1.5, 2.5],
-                }),
-                borderColor: animatedLocal.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: ['#35383920', '#35383990'],
-                }),
-              },
-            ]}
+          <AnimatedInputWrapper
+            label="Estabelecimento"
+            value={local}
+            onChangeValue={setLocal}
+            emptyState={''}
+            initialState={''}
+            onSelect={(text) => {
+              setLocal(text)
+            }}
           >
-            <Animated.Text
-              numberOfLines={1}
-              style={[
-                styles.label,
-                {
-                  left: LEFT_PADDING,
-                  transform: [{ translateY: translateYLocal }],
-                  fontSize: fontSizeLocal,
-                  color: labelColorLocal,
-                  paddingHorizontal: 4,
-                },
-              ]}
-            >
-              Estabelecimento
-            </Animated.Text>
-            <TextInput
-              style={styles.input}
-              value={local}
-              onChangeText={(text) => {
-                setLocal(text)
-              }}
-              onFocus={handleFocusLocal}
-              onBlur={handleBlurLocal}
-              maxLength={30}
-            />
-          </Animated.View>
+            {({ onFocus, onBlur }) => (
+              <>
+                <TextInput
+                  style={styles.input}
+                  value={local}
+                  onChangeText={(text) => {
+                    setLocal(text)
+                  }}
+                  onFocus={onFocus}
+                  onBlur={onBlur}
+                  touchable={false}
+                />
+              </>
+            )}
+          </AnimatedInputWrapper>
 
           <CidadeAutocomplete />
 
@@ -191,10 +106,10 @@ const AddTrampoLocalScreen = ({ navigation }) => {
             <Text
               style={[
                 styles.buttonText,
-                !valoresPreenchidos && styles.buttonEntrarDesabilitado,
+                !valoresPreenchidos && styles.buttonTextDesabilitado,
               ]}
             >
-              {isSubmitting ? 'Entrando...' : 'Continuar'}
+              {isSubmitting ? 'Publicando...' : 'Continuar'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -219,20 +134,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     width: '90%',
     gap: 8,
-  },
-  label: {
-    position: 'absolute',
-    zIndex: 10,
-    backgroundColor: '#FFF',
-    top: 15,
-  },
-  containerInput: {
-    borderRadius: 8,
-    marginVertical: 10,
-    paddingTop: 3,
-    paddingBottom: 3,
-    paddingHorizontal: 6,
-    backgroundColor: '#fff',
   },
   input: {
     borderRadius: 8,
@@ -264,8 +165,12 @@ const styles = StyleSheet.create({
     color: '#FFF',
     fontWeight: 'bold',
   },
+  buttonTextDesabilitado: {
+    color: '#242020',
+    fontWeight: 'bold',
+  },
   buttonEntrarDesabilitado: {
-    backgroundColor: '#9b8787', // cinza
+    backgroundColor: '#9b8787',
     opacity: 0.6,
   },
 })

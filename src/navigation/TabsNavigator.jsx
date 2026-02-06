@@ -10,6 +10,7 @@ import AddTrampoHorariosScreen from '../screens/trampo/AddTrampoHorariosScreen'
 import { NewTrampoProvider } from '../context/NewTrampoProvider'
 import AddTrampoValoresScreen from '../screens/trampo/AddTrampoValoresScreen'
 import AddTrampoLocalScreen from '../screens/trampo/AddTrampoLocalScreen'
+import AddTrampoOutrosScreen from '../screens/trampo/AddTrampoOutrosScreen'
 
 const Tab = createBottomTabNavigator()
 const Stack = createNativeStackNavigator()
@@ -106,6 +107,10 @@ const AddTrampoRoutes = () => {
           component={AddTrampoValoresScreen}
         />
         <Stack.Screen name="AddTrampoLocal" component={AddTrampoLocalScreen} />
+        <Stack.Screen
+          name="AddTrampoOutros"
+          component={AddTrampoOutrosScreen}
+        />
       </Stack.Navigator>
     </NewTrampoProvider>
   )
@@ -115,7 +120,7 @@ export default function TabsNavigator() {
   return (
     <TramposProvider>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Tabs" component={TabRoutes} />
+        <Stack.Screen name="TabsRoute" component={TabRoutes} />
         <Stack.Screen name="AddTrampo" component={AddTrampoRoutes} />
       </Stack.Navigator>
     </TramposProvider>

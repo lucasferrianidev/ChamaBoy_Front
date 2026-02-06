@@ -3,15 +3,15 @@ import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 const FabButton = ({ onPress }) => {
   return (
     <TouchableOpacity style={styles.fab} onPress={onPress}>
-      <Text style={styles.fabText}>+</Text>
+      <Text style={styles.fabText}>Novo Trampo +</Text>
     </TouchableOpacity>
-  );
-};
+  )
+}
 
 const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
-    width: 60,
+    width: 260,
     height: 60,
     borderRadius: 30, // Makes it a circle
     backgroundColor: '#007AFF', // Example blue color
@@ -29,6 +29,6 @@ const styles = StyleSheet.create({
     fontSize: 30,
     color: 'white',
   },
-});
+})
 
 export default FabButton;

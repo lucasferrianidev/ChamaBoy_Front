@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
-  Animated,
   StyleSheet,
   Text,
   TextInput,
@@ -10,6 +9,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import useLoginContext from '../../context/useLoginContext'
+import { AnimatedInputWrapper } from '../../components/CBInputs/AnimatedInputWrapper'
 
 const SignupScreen = ({ navigation }) => {
   const { cadastraUserName, phoneNumber } = useLoginContext()
@@ -17,104 +17,31 @@ const SignupScreen = ({ navigation }) => {
   const [isLoading, setIsLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const [isFocusedName, setIsFocusedName] = useState(false)
-  const [isFocusedEmail, setIsFocusedEmail] = useState(false)
-
   const [nomePreenchido, setNomePreenchido] = useState(false)
-  const [emailPreenchido, setEmailPreenchido] = useState(false)
+  const [emailValido, setEmailValido] = useState(false)
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-
-  const animatedNome = useRef(new Animated.Value(name ? 1 : 0)).current
-  const animatedEmail = useRef(new Animated.Value(email ? 1 : 0)).current
-
-  const INPUT_FONT_SIZE = 22
-  const LABEL_FONT_SIZE = 22
-  const TOP_PADDING = -20
-  const LEFT_PADDING = 10
-
-  const initialLabelY = 0
-  const finalLabelY = TOP_PADDING - LABEL_FONT_SIZE / 2 - 2
-
-  const animateNomeTo = (toValue) => {
-    Animated.timing(animatedNome, {
-      toValue,
-      duration: 170,
-      useNativeDriver: false,
-    }).start()
-  }
-  const animateEmailTo = (toValue) => {
-    Animated.timing(animatedEmail, {
-      toValue,
-      duration: 170,
-      useNativeDriver: false,
-    }).start()
-  }
 
   useEffect(() => {
     setIsLoading(false)
   }, [])
 
-  useEffect(() => {
-    if (name) animateNomeTo(1)
-    else if (!isFocusedName) animateNomeTo(0)
-  }, [name, isFocusedName])
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-  useEffect(() => {
-    if (email) animateEmailTo(1)
-    else if (!isFocusedEmail) animateEmailTo(0)
-  }, [email, isFocusedEmail])
-
-  const handleFocusName = () => {
-    setIsFocusedName(true)
-    animateNomeTo(1)
+  function isValidEmail(data) {
+    return emailRegex.test(data)
   }
 
-  const handleBlurName = () => {
-    setIsFocusedName(false)
-    if (!name) animateNomeTo(0)
+  const handleEmail = (data) => {
+    setEmailValido(isValidEmail(data))
+    setEmail(data)
   }
 
-  const handleFocusEmail = () => {
-    setIsFocusedEmail(true)
-    animateEmailTo(1)
+  const handleName = (data) => {
+    setName(data)
+    setNomePreenchido(data.length > 0 ? true : false)
   }
-
-  const handleBlurEmail = () => {
-    setIsFocusedEmail(false)
-    if (!email) animateEmailTo(0)
-  }
-
-  const translateYNome = animatedNome.interpolate({
-    inputRange: [0, 1],
-    outputRange: [initialLabelY, finalLabelY],
-  })
-
-  const fontSizeNome = animatedNome.interpolate({
-    inputRange: [0, 1],
-    outputRange: [INPUT_FONT_SIZE, LABEL_FONT_SIZE],
-  })
-
-  const labelColorNome = animatedNome.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['#999', isFocusedName ? '#666' : '#666'],
-  })
-
-  const translateYEmail = animatedEmail.interpolate({
-    inputRange: [0, 1],
-    outputRange: [initialLabelY, finalLabelY],
-  })
-
-  const fontSizeEmail = animatedEmail.interpolate({
-    inputRange: [0, 1],
-    outputRange: [INPUT_FONT_SIZE, LABEL_FONT_SIZE],
-  })
-
-  const labelColorEmail = animatedEmail.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['#999', isFocusedEmail ? '#666' : '#666'],
-  })
 
   const onSubmit = async () => {
     try {
@@ -158,105 +85,67 @@ const SignupScreen = ({ navigation }) => {
           <Text style={styles.title}>Faça seu cadastro</Text>
           <Text style={styles.subTitle}>Informe seu nome e e-mail</Text>
 
-          <Animated.View
-            style={[
-              styles.containerInput,
-              {
-                borderWidth: animatedNome.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [1.5, 2.5],
-                }),
-                borderColor: animatedNome.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: ['#35383920', '#35383990'],
-                }),
-              },
-            ]}
+          <AnimatedInputWrapper
+            label="Nome"
+            value={name}
+            onChangeValue={setName}
+            emptyState={''}
+            initialState={''}
+            onSelect={(text) => {
+              setName(text)
+            }}
           >
-            <Animated.Text
-              numberOfLines={1}
-              style={[
-                styles.label,
-                {
-                  left: LEFT_PADDING,
-                  transform: [{ translateY: translateYNome }],
-                  fontSize: fontSizeNome,
-                  color: labelColorNome,
-                  paddingHorizontal: 4,
-                },
-              ]}
-            >
-              Nome
-            </Animated.Text>
-            <TextInput
-              style={styles.input}
-              value={name}
-              onChangeText={(text) => {
-                setName(text)
-                setNomePreenchido(text.length > 0 ? true : false)
-              }}
-              onFocus={handleFocusName}
-              onBlur={handleBlurName}
-              maxLength={40}
-            />
-          </Animated.View>
-
-          <Animated.View
-            style={[
-              styles.containerInput,
-              {
-                borderWidth: animatedEmail.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [1.5, 2.5],
-                }),
-                borderColor: animatedEmail.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: ['#35383920', '#35383990'],
-                }),
-              },
-            ]}
+            {({ onFocus, onBlur }) => (
+              <>
+                <TextInput
+                  style={styles.input}
+                  value={name}
+                  onChangeText={handleName}
+                  onFocus={onFocus}
+                  onBlur={onBlur}
+                  touchable={false}
+                />
+              </>
+            )}
+          </AnimatedInputWrapper>
+          <AnimatedInputWrapper
+            type="email"
+            label="E-mail"
+            value={email}
+            onChangeValue={setEmail}
+            emptyState={''}
+            initialState={''}
+            onSelect={(text) => {
+              setEmail(text)
+            }}
           >
-            <Animated.Text
-              numberOfLines={1}
-              style={[
-                styles.label,
-                {
-                  left: LEFT_PADDING,
-                  transform: [{ translateY: translateYEmail }],
-                  fontSize: fontSizeEmail,
-                  color: labelColorEmail,
-                  paddingHorizontal: 4,
-                },
-              ]}
-            >
-              E-mail
-            </Animated.Text>
-            <TextInput
-              style={styles.input}
-              value={email}
-              onChangeText={(text) => {
-                setEmail(text)
-                setEmailPreenchido(text.length > 0 ? true : false)
-              }}
-              onFocus={handleFocusEmail}
-              onBlur={handleBlurEmail}
-              maxLength={150}
-            />
-          </Animated.View>
+            {({ onFocus, onBlur }) => (
+              <>
+                <TextInput
+                  style={styles.input}
+                  value={email}
+                  onChangeText={handleEmail}
+                  onFocus={onFocus}
+                  onBlur={onBlur}
+                  touchable={false}
+                />
+              </>
+            )}
+          </AnimatedInputWrapper>
 
           <TouchableOpacity
             onPress={onSubmit}
-            disabled={!nomePreenchido || !emailPreenchido}
+            disabled={!nomePreenchido || !emailValido}
             style={[
               styles.buttonEntrar,
-              (!nomePreenchido || !emailPreenchido) &&
+              (!nomePreenchido || !emailValido) &&
                 styles.buttonEntrarDesabilitado,
             ]}
           >
             <Text
               style={[
                 styles.buttonText,
-                (!nomePreenchido || !emailPreenchido) &&
+                (!nomePreenchido || !emailValido) &&
                   styles.buttonTextDesabilitado,
               ]}
             >

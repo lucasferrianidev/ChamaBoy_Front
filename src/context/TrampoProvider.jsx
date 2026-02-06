@@ -1,20 +1,21 @@
 import { createContext, useEffect, useState } from 'react';
-import { Alert, AppState } from 'react-native';
-import SignalRService from '../services/signalRService';
+import { AppState } from 'react-native'
+import SignalRService from '../services/signalRService'
 import {
   acceptedTrampo,
   boyConfirmed,
   cancelTrampo,
   createTrampo,
+  updateTrampo,
   getAceitos,
   getCities,
   getMyTrampos,
   getTramposDisponiveis,
   rejectAccept,
+  getTrampo,
 } from '../services/tramposService'
 import useLoginContext from './useLoginContext'
 import useNotificationContext from './useNotificationContext'
-import { UpdateStatusTrampoDto } from '../data/dtos/UpdateStatusTrampoDto'
 export const TrampoContext = createContext()
 
 export function TramposProvider({ children }) {
@@ -22,12 +23,16 @@ export function TramposProvider({ children }) {
   const [tramposDisponiveis, setTramposDisponiveis] = useState([])
   const [meusTrampos, setMeusTrampos] = useState([])
   const [tramposAceitos, setTramposAceitos] = useState([])
+  const [todasCidades, setTodasCidades] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [trampo, setTrampo] = useState({})
 
-  const { user } = useLoginContext()
-  console.log('User do contexto:', user)
+  const { user, ufDispositivo } = useLoginContext()
   const { enviarNotificacao } = useNotificationContext()
 
   useEffect(() => {
+    getCidades()
+
     const onTrampoCriado = (novoTrampo) => {
       if (novoTrampo.userId === user) {
         setMeusTrampos((prev) => {
@@ -36,6 +41,26 @@ export function TramposProvider({ children }) {
         return
       }
       setTramposDisponiveis((prev) => [novoTrampo, ...prev])
+      setIsLoading(false)
+    }
+
+    const onTrampoAtualizado = (trampoAtualizado) => {
+      console.log(`trampoAtualizado`, trampoAtualizado)
+
+      if (trampoAtualizado.userId === user) {
+        setMeusTrampos((prev) => {
+          return prev.map((item) =>
+            item.id === trampoAtualizado.id ? trampoAtualizado : item,
+          )
+        })
+        return
+      }
+      setTramposDisponiveis((prev) =>
+        prev.map((item) =>
+          item.id === trampoAtualizado.id ? trampoAtualizado : item,
+        ),
+      )
+      setIsLoading(false)
     }
 
     const onStatusTrampoAceitou = (trampoAtualizado) => {
@@ -221,6 +246,8 @@ export function TramposProvider({ children }) {
       try {
         SignalRService.on('TrampoCriado', onTrampoCriado)
 
+        SignalRService.on('TrampoAtualizado', onTrampoAtualizado)
+
         SignalRService.on('StatusTrampoAceitou', onStatusTrampoAceitou)
 
         SignalRService.on('StatusTrampoConfirmado', onStatusTrampoConfirmado)
@@ -247,6 +274,7 @@ export function TramposProvider({ children }) {
 
     return () => {
       SignalRService.off('TrampoCriado', onTrampoCriado)
+      SignalRService.off('TrampoAtualizado', onTrampoAtualizado)
       SignalRService.off('StatusTrampoAceitou', onStatusTrampoAceitou)
       SignalRService.off('StatusTrampoConfirmado', onStatusTrampoConfirmado)
       SignalRService.off('StatusTrampoCancelado', onStatusTrampoCancelado)
@@ -260,6 +288,10 @@ export function TramposProvider({ children }) {
   }, [])
 
   useEffect(() => {
+    console.log('useEffect [trampo]: ', trampo)
+  }, [trampo])
+
+  useEffect(() => {
     if (appState === 'active') {
       atualizaDados()
     }
@@ -271,10 +303,36 @@ export function TramposProvider({ children }) {
     await getTramposAceitos()
   }
 
+  const getCidades = async () => {
+    try {
+      console.log(('ufDispositivo: ', ufDispositivo))
+
+      await getCities(ufDispositivo).then((municipios) => {
+        setTodasCidades(municipios.data ?? [])
+        console.log('municipios.data', municipios.data)
+      })
+    } catch (error) {
+      throw error
+    }
+  }
+
   const getTrampos = async () => {
     try {
       await getTramposDisponiveis().then((trampos) => {
         setTramposDisponiveis(trampos.data ?? [])
+      })
+    } catch (error) {
+      throw error
+    }
+  }
+
+  const getTrampoById = async (id) => {
+    try {
+      await getTrampo(id).then((res) => {
+        console.log('getTrampoById: ', res.data)
+
+        setTrampo(res.data ?? {})
+        return res.data
       })
     } catch (error) {
       throw error
@@ -293,6 +351,7 @@ export function TramposProvider({ children }) {
 
   const getMeusTrampos = async () => {
     try {
+      setIsLoading(true)
       await getMyTrampos().then((trampos) => {
         // console.log('getMyTrampos: ', trampos.data);
 
@@ -339,11 +398,17 @@ export function TramposProvider({ children }) {
 
   const addTrampo = (trampo) => {
     try {
-      console.log('trampo => ', JSON.stringify(trampo))
-
       return createTrampo(trampo)
     } catch (error) {
       console.log('addTrampo', error)
+      throw error
+    }
+  }
+
+  const editTrampo = (trampo) => {
+    try {
+      return updateTrampo(trampo)
+    } catch (error) {
       throw error
     }
   }
@@ -352,23 +417,37 @@ export function TramposProvider({ children }) {
     setTramposDisponiveis(tramposDisponiveis.filter((t) => t.id !== id))
   }
 
+  const carregarTrampo = (id) => {
+    getTrampoById(id).then((res) => {
+      console.log('res ==>', res)
+    })
+  }
+
   return (
     <TrampoContext.Provider
       value={{
         tramposDisponiveis,
         meusTrampos,
         tramposAceitos,
+        trampo,
+        todasCidades,
+        isLoading,
         setTramposAceitos,
         setTramposDisponiveis,
+        setTodasCidades,
         getTrampos,
+        getTrampoById,
         getMeusTrampos,
         addTrampo,
+        editTrampo,
         deleteTrampo,
         aceitouTrampo,
         getTramposAceitos,
         confirmarBoy,
         cancelarTrampo,
         rejeitarTrampo,
+        setIsLoading,
+        carregarTrampo,
       }}
     >
       {children}

@@ -1,64 +1,60 @@
-import { useRef } from 'react'
+import { forwardRef, useEffect, useRef, useState } from 'react'
 import { TextInput } from 'react-native'
 
-export default function CurrencyInputBRL({
-  value,
-  onChangeValue,
-  style,
-  onFocus,
-  onBlur,
-}) {
-  const inputRef = useRef(null)
+const CurrencyInputBRL = forwardRef(
+  ({ value, onChangeValue, style, onFocus, onBlur }, ref) => {
+    const [selection, setSelection] = useState(null)
 
-  function formatBRL(number) {
-    return number.toLocaleString('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-      minimumFractionDigits: 2,
-    })
-  }
+    useEffect(() => {
+      if (value !== null && value !== undefined) {
+        const length = formatBRL(value).length
 
-  function handleChange(text) {
-    // remove tudo que não for número
-    let digits = text.replace(/\D/g, '')
+        setSelection({
+          start: length,
+          end: length,
+        })
+      }
+    }, [value])
 
-    if (!digits) {
-      onChangeValue('R$ 0,00')
-      return
+    function handleFocus(e) {
+      const length = formatBRL(value).length
+
+      setSelection({
+        start: length,
+        end: length,
+      })
+
+      onFocus?.(e)
     }
 
-    // controla tamanho máximo (opcional)
-    if (digits.length > 12) digits = digits.slice(0, 12)
-
-    const number = parseFloat(digits) / 100
-    const formatted = formatBRL(number)
-
-    onChangeValue(formatted)
-
-    // coloca cursor no final SEMPRE
-    setTimeout(() => {
-      inputRef.current?.setNativeProps({
-        selection: { start: formatted.length, end: formatted.length },
+    function formatBRL(number) {
+      return number.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
       })
-    }, 1)
-  }
+    }
 
-  return (
-    <TextInput
-      ref={inputRef}
-      style={style}
-      keyboardType="numeric"
-      value={value}
-      onFocus={onFocus}
-      onBlur={onBlur}
-      onChangeText={handleChange}
-      //   onFocus={() => {
-      //     setTimeout(() => {
-      //       inputRef.current?.setNativeProps({
-      //         selection: { start: value.length, end: value.length },
-      //       })
-      //     }, 10)
-      //   }}
-    />
-  )
-}
+    function handleChange(text) {
+      const digits = text.replace(/\D/g, '')
+      const number = Number(digits) / 100
+      onChangeValue(number)
+    }
+
+    return (
+      <TextInput
+        ref={ref}
+        style={style}
+        keyboardType="numeric"
+        selection={selection}
+        value={formatBRL(value)}
+        onFocus={handleFocus}
+        onBlur={onBlur}
+        onChangeText={handleChange}
+      />
+    )
+  },
+)
+
+export default CurrencyInputBRL

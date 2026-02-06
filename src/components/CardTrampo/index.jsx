@@ -1,9 +1,14 @@
 import { format, parse } from 'date-fns'
 import { StyleSheet, Text, View } from 'react-native'
 import CBButtonStatus from '../CBButtons/CBButtonStatus'
-import { utcToZonedTime } from 'date-fns-tz'
 
-const CardTrampo = ({ trampo, proprietario, onPress, onPressCancelamento }) => {
+const CardTrampo = ({
+  trampo,
+  proprietario,
+  onPress,
+  onPressCancelamento,
+  onPressEditar,
+}) => {
   return (
     <View style={{ flexGrow: 1 }}>
       <View style={styles.card}>
@@ -15,7 +20,6 @@ const CardTrampo = ({ trampo, proprietario, onPress, onPressCancelamento }) => {
         <View style={styles.row}>
           <Text style={styles.label}>Data:</Text>
           <Text style={[styles.value, styles.dataEHorario]}>
-            {console.log('trampo.dataDoTrampo', trampo.dataDoTrampo)}
             {format(
               parse(trampo.dataDoTrampo, 'yyyy-MM-dd', new Date()),
               'dd/MM/yyyy',
@@ -59,16 +63,26 @@ const CardTrampo = ({ trampo, proprietario, onPress, onPressCancelamento }) => {
           status={trampo.statusName}
           onPress={onPress}
         />
-        {proprietario &&
-          (trampo.statusName === 'Pendente' ||
-            trampo.statusName === 'Aceito') && (
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {proprietario &&
+            (trampo.statusName === 'Pendente' ||
+              trampo.statusName === 'Aceito') && (
+              <CBButtonStatus
+                proprietario={proprietario}
+                status={trampo.statusName}
+                onPressCancelamento={onPressCancelamento}
+                cancelar={true}
+              />
+            )}
+          {proprietario && trampo.statusName === 'Pendente' && (
             <CBButtonStatus
               proprietario={proprietario}
               status={trampo.statusName}
-              onPressCancelamento={onPressCancelamento}
-              cancelar={true}
+              onPressEditar={onPressEditar}
+              editar={true}
             />
           )}
+        </View>
       </View>
     </View>
   )

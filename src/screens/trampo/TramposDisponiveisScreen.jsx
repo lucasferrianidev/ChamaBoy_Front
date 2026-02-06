@@ -1,33 +1,33 @@
-import { navigate } from '../../navigation/RootNavigation';
-import { useEffect, useState } from 'react';
+import { navigate } from '../../navigation/RootNavigation'
+import { useEffect, useState } from 'react'
 import {
   FlatList,
   ActivityIndicator,
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import CardTrampo from '../../components/CardTrampo';
-import useTrampoContext from '../../context/useTramposContext';
-import FabButton from '../../components/FabButton';
-import Separator from '../../components/FlatList/Separator';
-import Header from '../../components/FlatList/Header';
-import Empty from '../../components/FlatList/Empty';
+} from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import CardTrampo from '../../components/CardTrampo'
+import useTrampoContext from '../../context/useTramposContext'
+import FabButton from '../../components/FabButton'
+import Separator from '../../components/FlatList/Separator'
+import Header from '../../components/FlatList/Header'
+import Empty from '../../components/FlatList/Empty'
 // import Toast from 'react-native-toast-message';
-import StatusTrampo from '../../enums/StatusTrampoEnum';
+import StatusTrampo from '../../enums/StatusTrampoEnum'
 // import { Trampo } from '../../data/models/Trampo';
-import { UpdateStatusTrampoDto } from '../../data/dtos/UpdateStatusTrampoDto';
+import { UpdateStatusTrampoDto } from '../../data/dtos/UpdateStatusTrampoDto'
 
 export default function TramposDisponiveisScreen() {
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true)
   // const [refreshing, setRefreshing] = useState(false);
 
-  const { tramposDisponiveis, getTrampos, aceitouTrampo } = useTrampoContext();
+  const { tramposDisponiveis, getTrampos, aceitouTrampo } = useTrampoContext()
 
   useEffect(() => {
-    getTrampos();
-  }, []);
+    getTrampos()
+  }, [])
 
   useEffect(() => {
     if (
@@ -35,14 +35,14 @@ export default function TramposDisponiveisScreen() {
       tramposDisponiveis !== undefined &&
       Array.isArray(tramposDisponiveis)
     ) {
-      setIsLoading(false);
+      setIsLoading(false)
     }
-  }, [tramposDisponiveis]);
+  }, [tramposDisponiveis])
 
-  const handleTrampoPress = (trampo: UpdateStatusTrampoDto) => {
-    aceitouTrampo({ ...trampo, statusTrampo: StatusTrampo.Aceito });
-    navigate('TramposAceitos');
-  };
+  const handleTrampoPress = (trampo) => {
+    aceitouTrampo({ ...trampo, statusTrampo: StatusTrampo.Aceito })
+    navigate('TramposAceitos')
+  }
 
   if (isLoading) {
     return (
@@ -50,7 +50,7 @@ export default function TramposDisponiveisScreen() {
         <ActivityIndicator size="large" color="#0000ff" />
         <Text>Carregando...</Text>
       </View>
-    );
+    )
   }
 
   return (
@@ -58,8 +58,6 @@ export default function TramposDisponiveisScreen() {
       <View style={styles.inner}>
         <FlatList
           data={tramposDisponiveis}
-          // refreshing={refreshing}
-          // onRefresh={onRefresh}
           style={{ flex: 1 }}
           contentContainerStyle={{ flexGrow: 1 }}
           renderItem={({ item }) => (
@@ -67,12 +65,13 @@ export default function TramposDisponiveisScreen() {
               trampo={item}
               proprietario={false}
               onPress={() => handleTrampoPress(item)}
-              onPressCancelamento={handleTrampoPress}
             />
           )}
-          keyExtractor={trampo => trampo.id}
+          keyExtractor={(trampo) => trampo.id}
           ItemSeparatorComponent={Separator}
-          ListHeaderComponent={<Header title="Disponíveis" style={{ marginBottom: 16 }} />}
+          ListHeaderComponent={
+            <Header title="Disponíveis" style={{ flex: 2 }} />
+          }
           ListEmptyComponent={
             !isLoading ? (
               <Empty text="Não há trampos disponíveis no momento" />
@@ -80,9 +79,11 @@ export default function TramposDisponiveisScreen() {
           }
         />
       </View>
-      <FabButton onPress={() => navigate('AddTrampo', { screen: 'AddTrampoHorarios' })} />
+      <FabButton
+        onPress={() => navigate('AddTrampo', { screen: 'AddTrampoHorarios' })}
+      />
     </SafeAreaView>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -116,4 +117,4 @@ const styles = StyleSheet.create({
     flex: 1,
     flexGrow: 1,
   },
-});
+})

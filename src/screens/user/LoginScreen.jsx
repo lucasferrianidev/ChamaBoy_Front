@@ -91,8 +91,6 @@ const LoginScreen = ({ navigation }) => {
 
   const onSubmit = async () => {
     try {
-      console.log('onSubmit')
-
       setIsLoading(true)
       setIsSubmitting(true)
       await verificaTelefone(phoneNumber)
@@ -168,8 +166,6 @@ const LoginScreen = ({ navigation }) => {
               style={styles.input}
               value={phoneNumber}
               onChangeText={(masked, unmasked) => {
-                console.log('unmasked', unmasked)
-
                 if (unmasked.length > 11) return
                 if (unmasked.length <= 11) setPhoneNumber(unmasked)
                 setTelefonePreenchido(unmasked.length === 11 ? true : false)

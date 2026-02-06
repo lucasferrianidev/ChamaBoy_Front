@@ -3,7 +3,7 @@ import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 import { emitLogout } from '../utils/logoutEvent';
 
-export const NGROK_URL = 'https://506561c29035.ngrok-free.app'
+export const NGROK_URL = 'https://24dbfe8f39e1.ngrok-free.app'
 
 const api = axios.create({
   baseURL: NGROK_URL, // coloque a URL base da sua API

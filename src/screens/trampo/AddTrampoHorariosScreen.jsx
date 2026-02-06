@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
-  Animated,
   StyleSheet,
   Text,
   TextInput,
@@ -11,7 +10,8 @@ import {
 import DateTimePickerModal from 'react-native-modal-datetime-picker'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import useNewTrampoContext from '../../context/useNewTramposContext'
-import { useIsFocused } from '@react-navigation/native'
+import { useIsFocused, useRoute } from '@react-navigation/native'
+import { AnimatedInputWrapper } from '../../components/CBInputs/AnimatedInputWrapper'
 
 const AddTrampoHorariosScreen = ({ navigation }) => {
   const {
@@ -26,74 +26,15 @@ const AddTrampoHorariosScreen = ({ navigation }) => {
   const [isLoading, setIsLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const [isFocusedData, setIsFocusedData] = useState(false)
-  const [isFocusedHorarioInicio, setIsFocusedHorarioInicio] = useState(false)
-  const [isFocusedHorarioFim, setIsFocusedHorarioFim] = useState(false)
-
-  // const [isFillData, setIsFillData] = useState(false)
-  // const [isFillHorarioInicio, setIsFillHorarioInicio] = useState(false)
-  // const [isFillHorarioFim, setIsFillHorarioFim] = useState(false)
-
-  const [isVisibleData, setIsVisibleData] = useState(false)
-  const [isVisibleHoraInicio, setIsVisibleHoraInicio] = useState(false)
-  const [isVisibleHoraFim, setIsVisibleHoraFim] = useState(false)
-
-  const animatedData = useRef(new Animated.Value(data ? 1 : 0)).current
-  const animatedHorarioInicio = useRef(
-    new Animated.Value(horarioInicio ? 1 : 0),
-  ).current
-  const animatedHorarioFim = useRef(
-    new Animated.Value(horarioFim ? 1 : 0),
-  ).current
-
-  const INPUT_FONT_SIZE = 22
-  const LABEL_FONT_SIZE = 22
-  const TOP_PADDING = -20
-  const LEFT_PADDING = 10
-
-  const initialLabelY = 0
-  const finalLabelY = TOP_PADDING - LABEL_FONT_SIZE / 2 - 2
-
-  const animateDataTo = (toValue) => {
-    Animated.timing(animatedData, {
-      toValue,
-      duration: 170,
-      useNativeDriver: false,
-    }).start()
-  }
-  const animateHorarioInicioTo = (toValue) => {
-    Animated.timing(animatedHorarioInicio, {
-      toValue,
-      duration: 170,
-      useNativeDriver: false,
-    }).start()
-  }
-  const animateHorarioFimTo = (toValue) => {
-    Animated.timing(animatedHorarioFim, {
-      toValue,
-      duration: 170,
-      useNativeDriver: false,
-    }).start()
-  }
-
   useEffect(() => {
     setIsLoading(false)
   }, [])
 
-  useEffect(() => {
-    if (data) animateDataTo(1)
-    else if (!isFocusedData) animateDataTo(0)
-  }, [data, isFocusedData])
-
-  useEffect(() => {
-    if (horarioInicio) animateHorarioInicioTo(1)
-    else if (!isFocusedHorarioInicio) animateHorarioInicioTo(0)
-  }, [horarioInicio, isFocusedHorarioInicio])
-
-  useEffect(() => {
-    if (horarioFim) animateHorarioFimTo(1)
-    else if (!isFocusedHorarioFim) animateHorarioFimTo(0)
-  }, [horarioFim, isFocusedHorarioFim])
+  // const route = useRoute()
+  // useEffect(() => {
+  //   if (!route.params?.trampoId) return
+  //   carregarTrampo(route.params.trampoId)
+  // }, [route.params?.trampoId])
 
   const isFocused = useIsFocused()
 
@@ -102,84 +43,6 @@ const AddTrampoHorariosScreen = ({ navigation }) => {
       setIsLoading(false)
     }
   }, [isFocused])
-
-  const handleFocusData = () => {
-    setIsFocusedData(true)
-    setIsVisibleData(true)
-    animateDataTo(1)
-  }
-
-  const handleFocusHorarioInicio = () => {
-    setIsFocusedHorarioInicio(true)
-    setIsVisibleHoraInicio(true)
-    animateHorarioInicioTo(1)
-  }
-
-  const handleFocusHorarioFim = () => {
-    setIsFocusedHorarioFim(true)
-    setIsVisibleHoraFim(true)
-    animateHorarioFimTo(1)
-  }
-
-  const handleBlurData = () => {
-    setIsFocusedData(false)
-    if (!data) animateDataTo(0)
-  }
-
-  const handleBlurHorarioInicio = () => {
-    setIsFocusedHorarioInicio(false)
-    if (!horarioInicio) animateHorarioInicioTo(0)
-  }
-
-  const handleBlurHorarioFim = () => {
-    setIsFocusedHorarioFim(false)
-    if (!horarioInicio) animateHorarioFimTo(0)
-  }
-
-  const translateYData = animatedData.interpolate({
-    inputRange: [0, 1],
-    outputRange: [initialLabelY, finalLabelY],
-  })
-
-  const fontSizeData = animatedData.interpolate({
-    inputRange: [0, 1],
-    outputRange: [INPUT_FONT_SIZE, LABEL_FONT_SIZE],
-  })
-
-  const labelColorData = animatedData.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['#999', isFocusedData ? '#666' : '#666'],
-  })
-
-  const translateYHorarioInicio = animatedHorarioInicio.interpolate({
-    inputRange: [0, 1],
-    outputRange: [initialLabelY, finalLabelY],
-  })
-
-  const fontSizeHorarioInicio = animatedHorarioInicio.interpolate({
-    inputRange: [0, 1],
-    outputRange: [INPUT_FONT_SIZE, LABEL_FONT_SIZE],
-  })
-
-  const labelColorHorarioInicio = animatedHorarioInicio.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['#999', isFocusedHorarioInicio ? '#666' : '#666'],
-  })
-
-  const translateYHorarioFim = animatedHorarioFim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [initialLabelY, finalLabelY],
-  })
-
-  const fontSizeHorarioFim = animatedHorarioFim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [INPUT_FONT_SIZE, LABEL_FONT_SIZE],
-  })
-
-  const labelColorHorarioFim = animatedHorarioFim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['#999', isFocusedHorarioInicio ? '#666' : '#666'],
-  })
 
   const onSubmit = async () => {
     try {
@@ -191,6 +54,8 @@ const AddTrampoHorariosScreen = ({ navigation }) => {
       setIsLoading(false)
       console.log(`error onSubmit ${error}`)
       throw error
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -198,7 +63,7 @@ const AddTrampoHorariosScreen = ({ navigation }) => {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
         <ActivityIndicator size="large" color="#0000ff" />
-        <Text>Enviando...</Text>
+        <Text>Carregando...</Text>
       </View>
     )
   }
@@ -212,202 +77,141 @@ const AddTrampoHorariosScreen = ({ navigation }) => {
             Informe a data do trampo e os horários
           </Text>
 
-          <TouchableOpacity onPress={handleFocusData}>
-            <Animated.View
-              style={[
-                styles.containerInput,
-                {
-                  borderWidth: animatedData.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [1.5, 2.5],
-                  }),
-                  borderColor: animatedData.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: ['#35383920', '#35383990'],
-                  }),
-                },
-              ]}
-            >
-              <Animated.Text
-                numberOfLines={1}
-                style={[
-                  styles.label,
-                  {
-                    left: LEFT_PADDING,
-                    transform: [{ translateY: translateYData }],
-                    fontSize: fontSizeData,
-                    color: labelColorData,
-                    paddingHorizontal: 4,
-                  },
-                ]}
-              >
-                Data
-              </Animated.Text>
-              <TextInput
-                style={styles.input}
-                value={data ? data.toLocaleDateString() : ''}
-                onFocus={handleFocusData}
-                onPress={handleFocusData}
-                onBlur={handleBlurData}
-                editable={false}
-              />
-              <DateTimePickerModal
-                date={data ?? new Date()}
-                isVisible={isVisibleData}
-                mode="date"
-                onConfirm={(date) => {
-                  setData(date)
-                  setIsVisibleData(false)
-                }}
-                onCancel={() => setIsVisibleData(false)}
-              />
-            </Animated.View>
-          </TouchableOpacity>
-
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              gap: 24,
+          <AnimatedInputWrapper
+            label="Data"
+            type="date"
+            value={data}
+            onChangeValue={setData}
+            emptyState={new Date()}
+            initialState={new Date()}
+            touchable={true}
+            onSelect={(text) => {
+              setData(text)
             }}
           >
-            <TouchableOpacity
-              style={{ flex: 1 }}
-              onPress={handleFocusHorarioInicio}
-            >
-              <Animated.View
-                style={[
-                  styles.containerInput,
-                  {
-                    flex: 1,
-                    borderWidth: animatedHorarioInicio.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [1.5, 2.5],
-                    }),
-                    borderColor: animatedHorarioInicio.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: ['#35383920', '#35383990'],
-                    }),
-                  },
-                ]}
-              >
-                <Animated.Text
-                  numberOfLines={1}
-                  style={[
-                    styles.label,
-                    {
-                      left: LEFT_PADDING,
-                      transform: [{ translateY: translateYHorarioInicio }],
-                      fontSize: fontSizeHorarioInicio,
-                      color: labelColorHorarioInicio,
-                      paddingHorizontal: 4,
-                    },
-                  ]}
-                >
-                  Começa às
-                </Animated.Text>
+            {({ onFocus, onBlur, isVisible, onConfirm }) => (
+              <>
                 <TextInput
                   style={styles.input}
-                  value={
-                    horarioInicio
-                      ? horarioInicio.toLocaleTimeString('pt-BR', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          hour12: false,
-                        })
-                      : ''
-                  }
-                  onChangeText={(text) => {
-                    setHorarioInicio(text)
-                    // setIsFillHorarioInicio(true)
-                  }}
-                  onFocus={handleFocusHorarioInicio}
-                  onPress={handleFocusHorarioInicio}
-                  onBlur={handleBlurHorarioInicio}
+                  value={data ? data.toLocaleDateString() : ''}
+                  onFocus={onFocus}
+                  onPress={onFocus}
+                  onBlur={onBlur}
                   editable={false}
-                  pointerEvents="none"
                 />
                 <DateTimePickerModal
-                  editable={false}
-                  date={horarioInicio ?? new Date()}
-                  isVisible={isVisibleHoraInicio}
-                  mode="time"
-                  onConfirm={(resp) => {
-                    setIsVisibleHoraInicio(false)
-                    setHorarioInicio(resp)
-                  }}
-                  onCancel={() => setIsVisibleHoraInicio(false)}
+                  date={data ?? new Date()}
+                  isVisible={isVisible}
+                  mode="date"
+                  onConfirm={(date) => onConfirm(date)}
+                  onCancel={onBlur}
                 />
-              </Animated.View>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{ flex: 1 }}
-              onPress={handleFocusHorarioFim}
+              </>
+            )}
+          </AnimatedInputWrapper>
+
+          <View style={styles.innerWrapper}>
+            <AnimatedInputWrapper
+              label="Hora Início"
+              type="date"
+              value={horarioInicio}
+              onChangeValue={setHorarioInicio}
+              emptyState={new Date()}
+              initialState={new Date()}
+              touchable={true}
+              touchableFlex={true}
+              onSelect={(text) => {
+                setHorarioInicio(text)
+              }}
             >
-              <Animated.View
-                style={[
-                  styles.containerInput,
-                  {
-                    borderWidth: animatedHorarioFim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [1.5, 2.5],
-                    }),
-                    borderColor: animatedHorarioFim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: ['#35383920', '#35383990'],
-                    }),
-                  },
-                ]}
-              >
-                <Animated.Text
-                  numberOfLines={1}
-                  style={[
-                    styles.label,
-                    {
-                      left: LEFT_PADDING,
-                      transform: [{ translateY: translateYHorarioFim }],
-                      fontSize: fontSizeHorarioFim,
-                      color: labelColorHorarioFim,
-                      paddingHorizontal: 4,
-                    },
-                  ]}
-                >
-                  Termina às
-                </Animated.Text>
-                <TextInput
-                  style={styles.input}
-                  value={
-                    horarioFim
-                      ? horarioFim.toLocaleTimeString('pt-BR', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          hour12: false,
-                        })
-                      : ''
-                  }
-                  onChangeText={(text) => {
-                    setHorarioFim(text)
-                    // setIsFillHorarioFim(true)
-                  }}
-                  onFocus={handleFocusHorarioFim}
-                  onPress={handleFocusHorarioFim}
-                  onBlur={handleBlurHorarioFim}
-                  editable={false}
-                  pointerEvents="none"
-                />
-                <DateTimePickerModal
-                  editable={false}
-                  date={horarioFim ?? new Date()}
-                  isVisible={isVisibleHoraFim}
-                  mode="time"
-                  onConfirm={(resp) => {
-                    setIsVisibleHoraFim(false)
-                    setHorarioFim(resp)
-                  }}
-                  onCancel={() => setIsVisibleHoraFim(false)}
-                />
-              </Animated.View>
-            </TouchableOpacity>
+              {({ onFocus, onBlur, isVisible, onConfirm }) => (
+                <>
+                  <TextInput
+                    style={styles.input}
+                    value={
+                      horarioInicio
+                        ? horarioInicio.toLocaleTimeString('pt-BR', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: false,
+                          })
+                        : ''
+                    }
+                    onFocus={onFocus}
+                    onPress={onFocus}
+                    onBlur={onBlur}
+                    editable={false}
+                  />
+                  <DateTimePickerModal
+                    date={horarioInicio ?? new Date()}
+                    isVisible={isVisible}
+                    mode="time"
+                    onConfirm={(time) => onConfirm(time)}
+                    // onConfirm={(time) =>
+                    //   onConfirm(
+                    //     time.toLocaleTimeString('pt-BR', {
+                    //       hour: '2-digit',
+                    //       minute: '2-digit',
+                    //       hour12: false,
+                    //     }),
+                    //   )
+                    // }
+                    onCancel={onBlur}
+                  />
+                </>
+              )}
+            </AnimatedInputWrapper>
+
+            <AnimatedInputWrapper
+              label="Hora Fim"
+              type="date"
+              value={horarioFim}
+              onChangeValue={setHorarioFim}
+              emptyState={new Date()}
+              initialState={new Date()}
+              touchable={true}
+              touchableFlex={true}
+              onSelect={(text) => {
+                setHorarioFim(text)
+              }}
+            >
+              {({ onFocus, onBlur, isVisible, onConfirm }) => (
+                <>
+                  <TextInput
+                    style={styles.input}
+                    value={
+                      horarioFim
+                        ? horarioFim.toLocaleTimeString('pt-BR', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: false,
+                          })
+                        : ''
+                    }
+                    onFocus={onFocus}
+                    onPress={onFocus}
+                    onBlur={onBlur}
+                    editable={false}
+                  />
+                  <DateTimePickerModal
+                    date={horarioFim ?? new Date()}
+                    isVisible={isVisible}
+                    mode="time"
+                    onConfirm={(time) => onConfirm(time)}
+                    // onConfirm={(time) =>
+                    //   onConfirm(
+                    //     time.toLocaleTimeString('pt-BR', {
+                    //       hour: '2-digit',
+                    //       minute: '2-digit',
+                    //       hour12: false,
+                    //     }),
+                    //   )
+                    // }
+                    onCancel={onBlur}
+                  />
+                </>
+              )}
+            </AnimatedInputWrapper>
           </View>
 
           <TouchableOpacity
@@ -419,8 +223,14 @@ const AddTrampoHorariosScreen = ({ navigation }) => {
                 styles.buttonEntrarDesabilitado,
             ]}
           >
-            <Text style={[styles.buttonText]}>
-              {isSubmitting ? 'Entrando...' : 'Continuar'}
+            <Text
+              style={[
+                styles.buttonText,
+                !(data && horarioInicio && horarioFim) &&
+                  styles.buttonTextDesabilitado,
+              ]}
+            >
+              {isSubmitting ? 'Carregando...' : 'Continuar'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -446,64 +256,28 @@ const styles = StyleSheet.create({
     width: '90%',
     gap: 8,
   },
-  controles: {
-    height: 44,
-    borderWidth: 1,
-    borderRadius: 6,
-    padding: 8,
-    backgroundColor: '#FFF',
-  },
-  label: {
-    position: 'absolute',
-    // zIndex para ficar acima do input
-    zIndex: 10,
-    backgroundColor: '#FFF',
-    top: 15,
-  },
-  containerInput: {
-    // flexGrow: 1,
-    // marginVertical: 8,
-    // paddingTop: 14,
-    // paddingBottom: 6,
-    // alignItems: 'center',
-    borderRadius: 8,
-    marginVertical: 10,
-    paddingTop: 3,
-    paddingBottom: 3,
-    paddingHorizontal: 6, // espaço interno para texto e label
-    backgroundColor: '#fff',
+  innerWrapper: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 24,
   },
   input: {
-    // borderWidth: 0,
-    // borderColor: '#999',
     borderRadius: 8,
     padding: 12,
     fontSize: 22,
-    // fontWeight: 'bold',
     color: '#35383980',
     backgroundColor: '#fff',
   },
   title: {
     color: '#111827',
     fontSize: 24,
-    // textAlign: 'center',
     paddingTop: 18,
     fontWeight: 'bold',
   },
   subTitle: {
     color: '#111827',
     fontSize: 16,
-    // textAlign: 'center',
-    // paddingTop: 4,
     paddingBottom: 18,
-  },
-  buttonSignUp: {
-    marginTop: 12,
-    height: 44,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#595b5a',
   },
   buttonEntrar: {
     marginTop: 12,
@@ -522,20 +296,8 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   buttonEntrarDesabilitado: {
-    backgroundColor: '#9b8787', // cinza
+    backgroundColor: '#9b8787',
     opacity: 0.6,
-  },
-  textError: {
-    color: '#800000',
-  },
-  buttonDate: {
-    // width: '100%',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderWidth: 0,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    backgroundColor: '#f9f9f9',
   },
 })
 

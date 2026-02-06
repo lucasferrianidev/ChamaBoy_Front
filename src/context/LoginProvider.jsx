@@ -4,7 +4,7 @@ import Geolocation from 'react-native-geolocation-service'
 import Geocoder from 'react-native-geocoding'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { jwtDecode } from 'jwt-decode'
-import { navigate } from '../navigation/RootNavigation'
+import { resetTo } from '../navigation/RootNavigation'
 import {
   checkPhone,
   createUserName,
@@ -51,21 +51,19 @@ export function LoginProvider({ children }) {
 
     Geolocation.getCurrentPosition(
       (position) => {
-        Geocoder.init('AIzaSyBsadw-VpZAOt8jNwGwN5nAa6kGf6lunp8')
+        Geocoder.init('AIzaSyAGv8pa8qadMMU35az0N-4jV7ACWlcBPuY')
 
         Geocoder.from(position.coords.latitude, position.coords.longitude)
           .then((json) => {
             const uf = json.results[0].address_components.find((c) =>
               c.types.includes('administrative_area_level_1'),
             ).short_name
-            console.log('UF do DISPOSITIVO: ', uf)
-
             setUfDispositivo(uf)
           })
           .catch(console.warn)
       },
       (error) => {
-        console.log(error)
+        console.log('getCurrentPosition', error)
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
     )
@@ -79,8 +77,6 @@ export function LoginProvider({ children }) {
     const granted = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
     )
-
-    console.log('granted', granted)
 
     return granted === PermissionsAndroid.RESULTS.GRANTED
   }
@@ -127,7 +123,6 @@ export function LoginProvider({ children }) {
         decoded[
           'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'
         ]
-      console.log('userId no login:', userId)
       setUser(userId)
     } catch (error) {
       throw error
@@ -149,14 +144,28 @@ export function LoginProvider({ children }) {
   }
 
   const logout = async (redirecionaLogin) => {
+    console.log('entrou logout')
+
     if (!token || !isTokenValid(token)) {
+      console.log('nao tinha token')
+
       AsyncStorage.removeItem('token')
       setToken(null)
       setUser(null)
-      console.log('redirecionaLogin', redirecionaLogin)
+      setPhoneNumber('')
+      setPassword('')
 
-      if (redirecionaLogin) navigate('Login')
+      if (redirecionaLogin) resetTo('Login')
     }
+  }
+
+  const forceLogout = async (redirecionaLogin) => {
+    AsyncStorage.removeItem('token')
+    setToken(null)
+    setUser(null)
+    setPhoneNumber('')
+    setPassword('')
+    if (redirecionaLogin) resetTo('Login')
   }
 
   const cadastraUserName = (usuario) => {
@@ -188,14 +197,15 @@ export function LoginProvider({ children }) {
         user,
         phoneNumber,
         password,
+        ufDispositivo,
         efetuaLogin,
         getToken,
         isTokenValid,
-        // verificarCodigo,
         verificaTelefone,
         setPhoneNumber,
         setPassword,
         logout,
+        forceLogout,
         cadastraUserName,
         cadastraPassword,
       }}

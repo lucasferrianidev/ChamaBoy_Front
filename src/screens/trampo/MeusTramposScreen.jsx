@@ -6,6 +6,7 @@ import {
   View,
   FlatList,
 } from 'react-native'
+import Ionicons from 'react-native-vector-icons/Ionicons'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { navigate } from '../../navigation/RootNavigation'
 import CardTrampo from '../../components/CardTrampo'
@@ -15,18 +16,27 @@ import FabButton from '../../components/FabButton'
 import Separator from '../../components/FlatList/Separator'
 import Header from '../../components/FlatList/Header'
 import Empty from '../../components/FlatList/Empty'
+import {
+  blue100,
+  grey100,
+  yellow100,
+} from 'react-native-paper/lib/typescript/styles/themes/v2/colors'
+// import InfoBottomSheet from '../../components/CBInfoBottomSheet'
 
 export default function MeusTramposScreen() {
-  const [isLoading, setIsLoading] = useState(true)
-  // const [refreshing, setRefreshing] = useState(false);
-
   const {
     meusTrampos,
     getMeusTrampos,
     confirmarBoy,
     cancelarTrampo,
     rejeitarTrampo,
+    isLoading,
+    setIsLoading,
+    carregarTrampo,
   } = useTrampoContext()
+
+  const [open, setOpen] = useState(false)
+
   const { user } = useLoginContext()
 
   useEffect(() => {
@@ -34,8 +44,6 @@ export default function MeusTramposScreen() {
   }, [])
 
   useEffect(() => {
-    console.log('meus trampos: ', meusTrampos)
-
     if (
       meusTrampos !== null &&
       meusTrampos !== undefined &&
@@ -45,22 +53,13 @@ export default function MeusTramposScreen() {
     }
   }, [meusTrampos])
 
-  // const onRefresh = useCallback(() => {
-  //   setRefreshing(true);
-
-  //   setTimeout(async () => {
-  //     await getMeusTrampos();
-  //     setRefreshing(false);
-  //   }, 1000);
-  //   Toast.show({
-  //     type: 'success',
-  //     text1: 'Trampos atualizados! ✅',
-  //   });
-  // }, [getMeusTrampos]);
-
   const handleOnPress = (trampo) => {
-    if (trampo.statusTrampo === 2) {
-      confirmarBoy(trampo)
+    switch (trampo.statusTrampo) {
+      case 1:
+        setOpen(true)
+        break
+      case 2:
+        confirmarBoy(trampo)
     }
   }
 
@@ -69,6 +68,20 @@ export default function MeusTramposScreen() {
       cancelarTrampo(trampo)
     } else if (trampo.statusTrampo === 2) {
       rejeitarTrampo(trampo)
+    }
+  }
+
+  const handleOnPressEditar = (trampo) => {
+    console.log('carregarTrampo - trampo.id: ', trampo.id)
+
+    carregarTrampo(trampo.id)
+    if (trampo.statusTrampo === 1) {
+      navigate('AddTrampo', {
+        screen: 'AddTrampoHorarios',
+        params: {
+          trampoId: trampo.id,
+        },
+      })
     }
   }
 
@@ -86,8 +99,6 @@ export default function MeusTramposScreen() {
       <View style={styles.inner}>
         <FlatList
           data={meusTrampos}
-          // refreshing={refreshing}
-          // onRefresh={onRefresh}
           style={{ flex: 1 }}
           contentContainerStyle={{ flexGrow: 1 }}
           renderItem={({ item }) => (
@@ -96,13 +107,12 @@ export default function MeusTramposScreen() {
               proprietario={item.userId === user}
               onPress={() => handleOnPress(item)}
               onPressCancelamento={() => handleOnPressCancelamento(item)}
+              onPressEditar={() => handleOnPressEditar(item)}
             />
           )}
           keyExtractor={(trampo) => trampo.id}
           ItemSeparatorComponent={Separator}
-          ListHeaderComponent={
-            <Header title="Meus" style={{ marginBottom: 16 }} />
-          }
+          ListHeaderComponent={<Header title="Meus" />}
           ListEmptyComponent={
             !isLoading ? (
               <Empty text="Você ainda não publicou nenhum trampo" />
@@ -112,6 +122,7 @@ export default function MeusTramposScreen() {
         <FabButton
           onPress={() => navigate('AddTrampo', { screen: 'AddTrampoHorarios' })}
         />
+        {/* <InfoBottomSheet isOpen={open} onClose={() => setOpen(false)} /> */}
       </View>
     </SafeAreaView>
   )
