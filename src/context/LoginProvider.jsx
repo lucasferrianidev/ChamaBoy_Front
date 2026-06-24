@@ -13,6 +13,7 @@ import {
 } from '../services/loginService'
 import { listenLogout } from '../utils/logoutEvent'
 import { getFcmToken } from '../notification/fcm'
+import { useBottomAlert } from '../components/BottomAlert/useBottomAlert'
 
 export const LoginContext = createContext()
 
@@ -21,10 +22,11 @@ export function LoginProvider({ children }) {
   const [user, setUser] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
   const [password, setPassword] = useState('')
-
   const [ufDispositivo, setUfDispositivo] = useState('')
 
   const isFirstRender = useRef(true)
+
+  const alert = useBottomAlert()
 
   useEffect(() => {
     getToken()
@@ -160,12 +162,24 @@ export function LoginProvider({ children }) {
   }
 
   const forceLogout = async (redirecionaLogin) => {
-    AsyncStorage.removeItem('token')
-    setToken(null)
-    setUser(null)
-    setPhoneNumber('')
-    setPassword('')
-    if (redirecionaLogin) resetTo('Login')
+    console.log('forceLogout')
+
+    alert.open({
+      type: 'danger',
+      title: 'Sair do app?',
+      message: 'Deseja realmente sair?',
+      onConfirm: () => {
+        console.log('confirmou')
+
+        // AsyncStorage.removeItem('token')
+        // setToken(null)
+        // setUser(null)
+        // setPhoneNumber('')
+        // setPassword('')
+        // if (redirecionaLogin) resetTo('Login')
+      },
+      lock: true,
+    })
   }
 
   const cadastraUserName = (usuario) => {

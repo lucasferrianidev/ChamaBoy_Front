@@ -6,25 +6,32 @@ import 'react-native-url-polyfill/auto';
 import AppNavigator from './src/navigation/AppNavigator'
 import { requestUserPermission } from './src/notification/fcm';
 import { setupNotificationListeners } from './src/notification/notificationHandler';
-import Toast from 'react-native-toast-message';
+// import Toast from 'react-native-toast-message';
+import { BottomAlertProvider } from './src/components/BottomAlert/BottomAlertProvider'
+import {
+  BottomSheetModal,
+  BottomSheetModalProvider,
+} from '@gorhom/bottom-sheet';
 
 function App() {
   useEffect(() => {
-    requestUserPermission();
-    setupNotificationListeners();
-  }, []);
+    requestUserPermission()
+    setupNotificationListeners()
+  }, [])
 
-  const isDarkMode = useColorScheme() === 'dark';
+  const isDarkMode = useColorScheme() === 'dark'
 
   return (
-    <GestureHandlerRootView>
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider style={styles.container}>
+        <BottomAlertProvider>
         <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-        <AppNavigator />
-        <Toast />
+          <AppNavigator />
+        </BottomAlertProvider>
+        {/* <Toast /> */}
       </SafeAreaProvider>
     </GestureHandlerRootView>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
