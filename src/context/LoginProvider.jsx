@@ -1,5 +1,5 @@
 import { createContext, useEffect, useRef, useState } from 'react';
-import { PermissionsAndroid, Platform } from 'react-native'
+import { PermissionsAndroid, Platform, Alert } from 'react-native'
 import Geolocation from 'react-native-geolocation-service'
 import Geocoder from 'react-native-geocoding'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -13,7 +13,6 @@ import {
 } from '../services/loginService'
 import { listenLogout } from '../utils/logoutEvent'
 import { getFcmToken } from '../notification/fcm'
-import { useBottomAlert } from '../components/BottomAlert/useBottomAlert'
 
 export const LoginContext = createContext()
 
@@ -25,8 +24,6 @@ export function LoginProvider({ children }) {
   const [ufDispositivo, setUfDispositivo] = useState('')
 
   const isFirstRender = useRef(true)
-
-  const alert = useBottomAlert()
 
   useEffect(() => {
     getToken()
@@ -148,7 +145,7 @@ export function LoginProvider({ children }) {
   const logout = async (redirecionaLogin) => {
     console.log('entrou logout')
 
-    if (!token || !isTokenValid(token)) {
+    if (token && isTokenValid(token)) {
       console.log('nao tinha token')
 
       AsyncStorage.removeItem('token')
@@ -156,30 +153,25 @@ export function LoginProvider({ children }) {
       setUser(null)
       setPhoneNumber('')
       setPassword('')
-
-      if (redirecionaLogin) resetTo('Login')
     }
+    if (redirecionaLogin) resetTo('Login')
   }
 
   const forceLogout = async (redirecionaLogin) => {
     console.log('forceLogout')
 
-    alert.open({
-      type: 'danger',
-      title: 'Sair do app?',
-      message: 'Deseja realmente sair?',
-      onConfirm: () => {
-        console.log('confirmou')
-
-        // AsyncStorage.removeItem('token')
-        // setToken(null)
-        // setUser(null)
-        // setPhoneNumber('')
-        // setPassword('')
-        // if (redirecionaLogin) resetTo('Login')
+    Alert.alert('Sair', 'Deseja realmente sair do ChamaBoy?', [
+      {
+        text: 'Cancelar',
+        style: 'cancel',
       },
-      lock: true,
-    })
+      {
+        text: 'Sair',
+        onPress: () => {
+          logout(true)
+        },
+      },
+    ])
   }
 
   const cadastraUserName = (usuario) => {
