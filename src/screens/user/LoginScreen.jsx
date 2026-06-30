@@ -93,6 +93,7 @@ const LoginScreen = ({ navigation }) => {
     try {
       setIsLoading(true)
       setIsSubmitting(true)
+      console.log('phoneNumber: ', phoneNumber)
       await verificaTelefone(phoneNumber)
         .then((resp) => {
           if (resp.exists)

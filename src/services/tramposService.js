@@ -154,6 +154,7 @@ export const getCities = (ufDispositivo) => {
         return cidades
       })
       .catch((error) => {
+        console.log('erro ao obter cidades: ', error)
         return []
       })
   } catch (error) {

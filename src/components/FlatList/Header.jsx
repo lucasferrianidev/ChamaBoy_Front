@@ -3,6 +3,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons'
 import useLoginContext from '../../context/useLoginContext'
 import { useEffect, useRef } from 'react'
 import ModalMessage from '../CBModal/ModalMessage'
+import { useFocusEffect } from '@react-navigation/native'
 
 const Header = ({ title, style = { flex: 1 } }) => {
   const { forceLogout } = useLoginContext()
@@ -34,9 +35,9 @@ const Header = ({ title, style = { flex: 1 } }) => {
     ]).start()
   }
 
-  useEffect(() => {
-    pulse() // anima ao abrir
-  }, [])
+  useFocusEffect(() => {
+    pulse() // anima ao ganhar foco
+  })
 
   return (
     <>

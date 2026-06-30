@@ -7,9 +7,28 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:848540338117:android:e8c3447add156a8187adac",
+        "android_client_info": {
+          "package_name": "br.com.chamaboy.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsadw-VpZAOt8jNwGwN5nAa6kGf6lunp8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:848540338117:android:c0bebc0f322c432687adac",
         "android_client_info": {
-          "package_name": "com.lucasferriani.chamaBoy"
+          "package_name": "br.com.chamaboy.app"
         }
       },
       "oauth_client": [],

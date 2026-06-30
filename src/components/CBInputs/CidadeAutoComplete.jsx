@@ -38,6 +38,7 @@ export default function CidadeAutocomplete() {
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
 
+      console.log('todasCidades:', todasCidades)
     const filtradas = todasCidades
       .filter((city) => city.municipio.toLowerCase().startsWith(normalizado))
       .slice(0, 10)

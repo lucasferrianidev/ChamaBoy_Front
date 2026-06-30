@@ -93,7 +93,7 @@ const AddTrampoHorariosScreen = ({ navigation }) => {
               <>
                 <TextInput
                   style={styles.input}
-                  value={data ? data.toLocaleDateString() : ''}
+                  value={data ? data.toLocaleDateString('pt-BR') : ''}
                   onFocus={onFocus}
                   onPress={onFocus}
                   onBlur={onBlur}

@@ -25,6 +25,36 @@ export function LoginProvider({ children }) {
 
   const isFirstRender = useRef(true)
 
+  const estados = {
+    Acre: 'AC',
+    Alagoas: 'AL',
+    Amapá: 'AP',
+    Amazonas: 'AM',
+    Bahia: 'BA',
+    Ceará: 'CE',
+    'Distrito Federal': 'DF',
+    'Espírito Santo': 'ES',
+    Goiás: 'GO',
+    Maranhão: 'MA',
+    'Mato Grosso': 'MT',
+    'Mato Grosso do Sul': 'MS',
+    'Minas Gerais': 'MG',
+    Pará: 'PA',
+    Paraíba: 'PB',
+    Paraná: 'PR',
+    Pernambuco: 'PE',
+    Piauí: 'PI',
+    'Rio de Janeiro': 'RJ',
+    'Rio Grande do Norte': 'RN',
+    'Rio Grande do Sul': 'RS',
+    Rondônia: 'RO',
+    Roraima: 'RR',
+    'Santa Catarina': 'SC',
+    'São Paulo': 'SP',
+    Sergipe: 'SE',
+    Tocantins: 'TO',
+  }
+
   useEffect(() => {
     getToken()
     getLocation()
@@ -48,23 +78,34 @@ export function LoginProvider({ children }) {
 
     if (!hasPermission) return
 
-    Geolocation.getCurrentPosition(
-      (position) => {
-        Geocoder.init('AIzaSyAGv8pa8qadMMU35az0N-4jV7ACWlcBPuY')
+    console.log('haspermission: ', hasPermission)
 
-        Geocoder.from(position.coords.latitude, position.coords.longitude)
-          .then((json) => {
-            const uf = json.results[0].address_components.find((c) =>
-              c.types.includes('administrative_area_level_1'),
-            ).short_name
-            setUfDispositivo(uf)
-          })
-          .catch(console.warn)
+    Geolocation.getCurrentPosition(
+      async (position) => {
+        Geocoder.init('AIzaSyAGv8pa8qadMMU35az0N-4jV7ACWlcBPuY')
+        const latitude = position.coords.latitude
+        const longitude = position.coords.longitude
+
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`,
+          {
+            headers: {
+              'User-Agent': 'ChamaBoy/1.0',
+            },
+          },
+        )
+
+        const json = await response.json()
+        setUfDispositivo(estados[json.address.state])
       },
       (error) => {
         console.log('getCurrentPosition', error)
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 10000,
+      },
     )
   }
 

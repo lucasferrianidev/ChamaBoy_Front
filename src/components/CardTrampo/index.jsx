@@ -1,6 +1,7 @@
 import { format, parse } from 'date-fns'
 import { StyleSheet, Text, View } from 'react-native'
 import CBButtonStatus from '../CBButtons/CBButtonStatus'
+import IconDiaria from '../Ionicons/diariaIcon'
 
 const CardTrampo = ({
   trampo,
@@ -12,50 +13,49 @@ const CardTrampo = ({
   return (
     <View style={{ flexGrow: 1 }}>
       <View style={styles.card}>
+        {/*Estabelecimento*/}
         <View style={styles.row}>
-          <Text style={styles.label}>Local:</Text>
-          <Text style={styles.value}>{trampo.local}</Text>
+          <Text style={[styles.value, styles.titulo]}>{trampo.local}</Text>
         </View>
 
+        {/*Data e Horário*/}
         <View style={styles.row}>
-          <Text style={styles.label}>Data:</Text>
+          <IconDiaria name={'calendar-outline'} color={'black'} size={16} />
+
           <Text style={[styles.value, styles.dataEHorario]}>
             {format(
               parse(trampo.dataDoTrampo, 'yyyy-MM-dd', new Date()),
               'dd/MM/yyyy',
             )}
           </Text>
-        </View>
+          <IconDiaria name={'time-outline'} color={'black'} size={16} />
 
-        <View style={styles.row}>
-          <Text style={styles.label}>Horário:</Text>
           <Text style={[styles.value, styles.dataEHorario]}>
-            {trampo.horarioInicio} às {trampo.horarioFim}
+            {trampo.horarioInicio.slice(0, 5)} {' até '}
+            {trampo.horarioFim.slice(0, 5)}
           </Text>
         </View>
 
+        {/*DiariaETaxas*/}
         <View style={styles.row}>
-          <Text style={styles.label}>Diária:</Text>
+          <IconDiaria name={'cash-outline'} color={'green'} size={16} />
           <Text style={[styles.value]}>R$ {trampo.diaria.toFixed(2)}</Text>
-        </View>
-
-        <View style={styles.row}>
-          <Text style={styles.label}>Janta:</Text>
+          <IconDiaria name={'trending-up-outline'} color={'black'} size={16} />
           <Text style={styles.value}>
-            {trampo.janta ? trampo.janta : 'Não inclusa'}
+            R$ {/* taxa minima */}
+            {trampo.taxaMinima.toLocaleString('pt-BR', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
           </Text>
-        </View>
-
-        <View style={styles.row}>
-          <Text style={styles.label}>Taxa:</Text>
+          <Text>{' - '}</Text>
           <Text style={styles.value}>
-            R$ {trampo.taxaMinima} - {trampo.taxaMaxima}
+            R$ {/* taxa máxima */}
+            {trampo.taxaMaxima.toLocaleString('pt-BR', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
           </Text>
-        </View>
-
-        <View style={styles.row}>
-          <Text style={styles.label}>Cidade:</Text>
-          <Text style={styles.value}>{trampo.cidade}</Text>
         </View>
 
         <CBButtonStatus
@@ -63,6 +63,7 @@ const CardTrampo = ({
           status={trampo.statusName}
           onPress={onPress}
         />
+
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {proprietario &&
             (trampo.statusName === 'Pendente' ||
@@ -91,21 +92,20 @@ const CardTrampo = ({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: '#fff', // card branco sobre off-white
-    // borderRadius: 16,
+    borderRadius: 16,
     padding: 16,
-    width: '100%', // ocupa toda a largura
-    alignSelf: 'stretch',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
+    width: '90%', // ocupa toda a largura
+    alignSelf: 'center',
     elevation: 3,
     marginBottom: 6,
   },
   row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     marginBottom: 6,
+    alignSelf: 'flex-start',
+    alignContent: 'center',
+    alignItems: 'center',
+    gap: 5,
   },
   label: {
     color: '#6b7280', // cinza médio
@@ -121,6 +121,11 @@ const styles = StyleSheet.create({
     color: '#111827', // vermelho para destaque
     fontWeight: '700',
     fontSize: 15,
+  },
+  titulo: {
+    color: '#111827', // vermelho para destaque
+    fontWeight: '900',
+    fontSize: 16,
   },
 })
 

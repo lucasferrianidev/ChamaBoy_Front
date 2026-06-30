@@ -305,7 +305,7 @@ export function TramposProvider({ children }) {
 
   const getCidades = async () => {
     try {
-      console.log(('ufDispositivo: ', ufDispositivo))
+      console.log('ufDispositivo: ', ufDispositivo)
 
       await getCities(ufDispositivo).then((municipios) => {
         setTodasCidades(municipios.data ?? [])

@@ -27,6 +27,7 @@ export const checkCode = (code) => {
 }
 
 export const checkPhone = (phone) => {
+  console.log('JSON.stringify(phone)', JSON.stringify(phone))
   return api
     .post('/login/check-phone', JSON.stringify(phone))
     .then((resposta) => {

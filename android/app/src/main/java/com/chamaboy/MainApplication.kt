@@ -1,4 +1,4 @@
-package com.lucasferriani.chamaBoy
+package br.com.chamaboy.app
 
 import android.app.Application
 import com.facebook.react.PackageList

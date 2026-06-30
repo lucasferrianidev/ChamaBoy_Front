@@ -4,7 +4,7 @@ import MeusTramposScreen from '../screens/trampo/MeusTramposScreen'
 import TramposDisponiveisScreen from '../screens/trampo/TramposDisponiveisScreen'
 import TramposAceitosScreen from '../screens/trampo/TramposAceitosScreen'
 import { TramposProvider } from '../context/TrampoProvider'
-import HomeIcon from '../components/Ionicons/homeIcon'
+import IconHome from '../components/Ionicons/homeIcon'
 import useTrampoContext from '../context/useTramposContext'
 import AddTrampoHorariosScreen from '../screens/trampo/AddTrampoHorariosScreen'
 import { NewTrampoProvider } from '../context/NewTrampoProvider'
@@ -29,7 +29,7 @@ const TabIcon = ({ color, size, focused, route }) => {
       iconName = focused ? 'checkmark-circle' : 'checkmark-circle-outline'
       break
   }
-  return <HomeIcon name={iconName} color={'black'} size={size} />
+  return <IconHome name={iconName} color={'black'} size={size} />
 }
 
 const TabRoutes = () => {

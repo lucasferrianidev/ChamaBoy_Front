@@ -6,7 +6,8 @@ const Empty = ({ text }) => {
       style={{
         flex: 1,
         justifyContent: 'center',
-        alignItems: 'center',
+        width: '70%',
+        alignSelf: 'center',
       }}
     >
       <Text style={styles.text}>{text}</Text>
@@ -21,6 +22,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingTop: 30,
   },
-});
+})
 
 export default Empty;
