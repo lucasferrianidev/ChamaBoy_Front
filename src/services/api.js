@@ -3,9 +3,9 @@ import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 import { emitLogout } from '../utils/logoutEvent';
 
-export const NGROK_URL = __DEV__
-  ? 'https://4936-2804-7f0-9181-5b3e-cddc-ded4-deda-9421.ngrok-free.app'
-  : 'https://api.chamaboy.com.br'
+export const NGROK_URL = 'http://o13imou1qarerug0yfdswo91.187.127.42.66.sslip.io';
+  // ? 'https://4936-2804-7f0-9181-5b3e-cddc-ded4-deda-9421.ngrok-free.app'
+  // : 'http://o13imou1qarerug0yfdswo91.187.127.42.66.sslip.io/'
 
 const api = axios.create({
   baseURL: NGROK_URL, // coloque a URL base da sua API

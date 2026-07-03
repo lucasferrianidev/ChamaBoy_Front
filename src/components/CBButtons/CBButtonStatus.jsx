@@ -38,7 +38,7 @@ const CBButtonStatus = ({
     },
     EmAndamento: {
       label: 'Em Andamento',
-      backgroundColor: '#faeb36',
+      backgroundColor: '#ffa500',
       textColor: '#003366',
     },
     Terminado: {

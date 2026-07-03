@@ -1,5 +1,12 @@
-import { createContext, useEffect, useRef, useState } from 'react';
-import { PermissionsAndroid, Platform, Alert } from 'react-native'
+import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions'
+import { createContext, useEffect, useRef, useState } from 'react'
+import {
+  PermissionsAndroid,
+  Platform,
+  Alert,
+  InteractionManager,
+  AppState,
+} from 'react-native'
 import Geolocation from 'react-native-geolocation-service'
 import Geocoder from 'react-native-geocoding'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -57,7 +64,17 @@ export function LoginProvider({ children }) {
 
   useEffect(() => {
     getToken()
-    getLocation()
+    let requested = false
+    AppState.addEventListener('change', (state) => {
+      if (state === 'active' && !requested) {
+        requested = true
+
+        setTimeout(() => {
+          getLocation()
+        }, 300)
+      }
+    })
+
     const unsubscribe = listenLogout(() => logout(true))
     return unsubscribe
   }, [])
@@ -77,8 +94,6 @@ export function LoginProvider({ children }) {
     const hasPermission = await requestPermission()
 
     if (!hasPermission) return
-
-    console.log('haspermission: ', hasPermission)
 
     Geolocation.getCurrentPosition(
       async (position) => {
@@ -110,15 +125,17 @@ export function LoginProvider({ children }) {
   }
 
   async function requestPermission() {
-    if (Platform.OS === 'ios') {
-      return true
+    try {
+      if (Platform.OS === 'ios') {
+        return true
+      }
+
+      const result = await request(PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION)
+
+      return result === RESULTS.GRANTED
+    } catch (err) {
+      console.log('erro em requestPermissions', err)
     }
-
-    const granted = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-    )
-
-    return granted === PermissionsAndroid.RESULTS.GRANTED
   }
 
   const efetuaLogin = async (usuario) => {
@@ -151,7 +168,6 @@ export function LoginProvider({ children }) {
       getUserId(resultado)
       return resultado
     }
-    console.log('vai da logout()')
     logout(false)
   }
 
@@ -184,11 +200,7 @@ export function LoginProvider({ children }) {
   }
 
   const logout = async (redirecionaLogin) => {
-    console.log('entrou logout')
-
     if (token && isTokenValid(token)) {
-      console.log('nao tinha token')
-
       AsyncStorage.removeItem('token')
       setToken(null)
       setUser(null)
@@ -199,8 +211,6 @@ export function LoginProvider({ children }) {
   }
 
   const forceLogout = async (redirecionaLogin) => {
-    console.log('forceLogout')
-
     Alert.alert('Sair', 'Deseja realmente sair do ChamaBoy?', [
       {
         text: 'Cancelar',

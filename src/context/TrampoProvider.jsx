@@ -64,6 +64,10 @@ export function TramposProvider({ children }) {
     }
 
     const onStatusTrampoAceitou = (trampoAtualizado) => {
+      console.log(
+        'onStatusTrampoAceitou = (trampoAtualizado) ==>',
+        trampoAtualizado,
+      )
       if (trampoAtualizado.userId === user) {
         setMeusTrampos((prev) =>
           prev.map((p) =>
