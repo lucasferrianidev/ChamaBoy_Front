@@ -77,6 +77,7 @@ export function TramposProvider({ children }) {
                   statusTrampo: trampoAtualizado.statusTrampo,
                   statusName: trampoAtualizado.statusName,
                   userIdAceitou: trampoAtualizado.userIdAceitou,
+                  userNameAceitou: trampoAtualizado.userNameAceitou,
                 }
               : p,
           ),
@@ -101,6 +102,7 @@ export function TramposProvider({ children }) {
                     statusTrampo: trampoAtualizado.statusTrampo,
                     statusName: trampoAtualizado.statusName,
                     userIdAceitou: trampoAtualizado.userIdAceitou,
+                    userNameAceitou: trampoAtualizado.userNameAceitou,
                   }
                 : p,
             )
@@ -122,6 +124,7 @@ export function TramposProvider({ children }) {
                   statusTrampo: trampoAtualizado.statusTrampo,
                   statusName: trampoAtualizado.statusName,
                   userIdAceitou: trampoAtualizado.userIdAceitou,
+                  userNameAceitou: trampoAtualizado.userNameAceitou,
                 }
               : p,
           ),
@@ -135,6 +138,7 @@ export function TramposProvider({ children }) {
                   statusTrampo: trampoAtualizado.statusTrampo,
                   statusName: trampoAtualizado.statusName,
                   userIdAceitou: trampoAtualizado.userIdAceitou,
+                  userNameAceitou: trampoAtualizado.userNameAceitou,
                 }
               : p,
           ),
@@ -157,6 +161,7 @@ export function TramposProvider({ children }) {
                   statusTrampo: trampoAtualizado.statusTrampo,
                   statusName: trampoAtualizado.statusName,
                   userIdAceitou: trampoAtualizado.userIdAceitou,
+                  userNameAceitou: trampoAtualizado.userNameAceitou,
                 }
               : p,
           ),
@@ -170,6 +175,7 @@ export function TramposProvider({ children }) {
                   statusTrampo: trampoAtualizado.statusTrampo,
                   statusName: trampoAtualizado.statusName,
                   userIdAceitou: trampoAtualizado.userIdAceitou,
+                  userNameAceitou: trampoAtualizado.userNameAceitou,
                 }
               : p,
           ),
@@ -191,6 +197,7 @@ export function TramposProvider({ children }) {
                   statusTrampo: trampoAtualizado.statusTrampo,
                   statusName: trampoAtualizado.statusName,
                   userIdAceitou: trampoAtualizado.userIdAceitou,
+                  userNameAceitou: trampoAtualizado.userNameAceitou,
                 }
               : p,
           ),
@@ -209,6 +216,7 @@ export function TramposProvider({ children }) {
                   statusTrampo: trampoAtualizado.statusTrampo,
                   statusName: trampoAtualizado.statusName,
                   userIdAceitou: trampoAtualizado.userIdAceitou,
+                  userNameAceitou: trampoAtualizado.userNameAceitou,
                 }
               : p,
           ),

@@ -15,46 +15,55 @@ const CBButtonStatus = ({
       label: 'Aceitar',
       backgroundColor: '#faeb36',
       textColor: '#003366',
+      visible: true,
     },
     Aceito: {
       label: 'Aguardando Confirmação',
       backgroundColor: '#faeb36',
       textColor: '#003366',
+      visible: false,
     },
     Cancelado: {
       label: 'Cancelado',
       backgroundColor: '#e81416',
       textColor: '#FFFAFA',
+      visible: false,
     },
     AceiteConfirmado: {
       label: 'Trampo Confirmado',
       backgroundColor: '#79c314',
       textColor: '#FFFAFA',
+      visible: false,
     },
     AceiteRejeitado: {
       label: 'Trampo Cancelado',
       backgroundColor: '#e81416',
       textColor: '#FFFAFA',
+      visible: false,
     },
     EmAndamento: {
       label: 'Em Andamento',
       backgroundColor: '#ffa500',
       textColor: '#003366',
+      visible: false,
     },
     Terminado: {
       label: 'Trampo Finalizado',
       backgroundColor: '#79c314',
       textColor: '#FFFAFA',
+      visible: false,
     },
     FinalizadoComProblema: {
       label: 'Trampo Finalizado',
       backgroundColor: '#ffa500',
       textColor: '#003366',
+      visible: false,
     },
     Finalizado: {
       label: 'Trampo Finalizado',
       backgroundColor: '#79c314',
       textColor: '#FFFAFA',
+      visible: false,
     },
   }
 
@@ -63,46 +72,55 @@ const CBButtonStatus = ({
       label: 'Aguardando Boy',
       backgroundColor: '#faeb36',
       textColor: '#003366',
+      visible: false,
     },
     Aceito: {
       label: 'Confirmar Boy',
       backgroundColor: '#faeb36',
       textColor: '#003366',
+      visible: true,
     },
     Cancelado: {
       label: 'Cancelado',
       backgroundColor: '#e81416',
       textColor: '#FFFAFA',
+      visible: false,
     },
     AceiteConfirmado: {
       label: 'Trampo Confirmado',
       backgroundColor: '#79c314',
       textColor: '#FFFAFA',
+      visible: false,
     },
     AceiteRejeitado: {
       label: 'Trampo Cancelado',
       backgroundColor: '#e81416',
       textColor: '#FFFAFA',
+      visible: false,
     },
     EmAndamento: {
       label: 'Em Andamento',
       backgroundColor: '#ffa500',
       textColor: '#003366',
+      visible: false,
     },
     Terminado: {
       label: 'Trampo Finalizado',
       backgroundColor: '#79c314',
       textColor: '#FFFAFA',
+      visible: false,
     },
     FinalizadoComProblema: {
       label: 'Finalizado Com Problema',
       backgroundColor: '#ffa500',
       textColor: '#003366',
+      visible: false,
     },
     Finalizado: {
       label: 'Trampo Finalizado',
       backgroundColor: '#79c314',
       textColor: '#FFFAFA',
+      visible: false,
     },
   }
 
@@ -111,11 +129,13 @@ const CBButtonStatus = ({
       label: 'Cancelar Trampo',
       backgroundColor: '#e81416',
       textColor: '#FFFAFA',
+      visible: true,
     },
     Aceito: {
       label: 'Rejeitar Boy',
       backgroundColor: '#e81416',
       textColor: '#FFFAFA',
+      visible: true,
     },
   }
 
@@ -124,6 +144,7 @@ const CBButtonStatus = ({
       label: 'Editar',
       backgroundColor: '#faeb36',
       textColor: '#003366',
+      visible: true,
     },
   }
 
@@ -136,20 +157,22 @@ const CBButtonStatus = ({
   config = editar ? StatusConfigEditar : config
 
   return (
-    <TouchableOpacity
-      style={[
-        styles.button,
-        { backgroundColor: config[status].backgroundColor },
-      ]}
-      onPress={
-        editar ? onPressEditar : cancelar ? onPressCancelamento : onPress
-      }
-      disabled={status === 'Terminado'}
-    >
-      <Text style={[styles.text, { color: config[status].textColor }]}>
-        {config[status].label}
-      </Text>
-    </TouchableOpacity>
+    config[status].visible && (
+      <TouchableOpacity
+        style={[
+          styles.button,
+          { backgroundColor: config[status].backgroundColor },
+        ]}
+        onPress={
+          editar ? onPressEditar : cancelar ? onPressCancelamento : onPress
+        }
+        disabled={status === 'Terminado'}
+      >
+        <Text style={[styles.text, { color: config[status].textColor }]}>
+          {config[status].label}
+        </Text>
+      </TouchableOpacity>
+    )
   )
 }
 
@@ -161,6 +184,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 12,
+    elevation: 4,
+
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
   },
   text: {
     fontSize: 18,

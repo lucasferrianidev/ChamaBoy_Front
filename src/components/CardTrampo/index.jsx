@@ -1,6 +1,7 @@
 import { format, parse } from 'date-fns'
 import { StyleSheet, Text, View } from 'react-native'
 import CBButtonStatus from '../CBButtons/CBButtonStatus'
+import CBStatus from '../CBStatus/CBStatus'
 import IconDiaria from '../Ionicons/diariaIcon'
 
 const CardTrampo = ({
@@ -13,6 +14,13 @@ const CardTrampo = ({
   return (
     <View style={{ flexGrow: 1 }}>
       <View style={styles.card}>
+        {/* Status */}
+        <CBStatus
+          proprietario={proprietario}
+          status={trampo.statusName}
+          trampo={trampo}
+        />
+
         {/*Estabelecimento*/}
         <View style={styles.row}>
           <Text style={[styles.value, styles.titulo]}>{trampo.local}</Text>
@@ -55,6 +63,26 @@ const CardTrampo = ({
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             })}
+          </Text>
+        </View>
+
+        {/*Status de aceite*/}
+        <View style={styles.row}>
+          <Text
+            style={[
+              styles.value,
+              proprietario ? { marginBottom: 15 } : { marginBottom: 0 },
+            ]}
+          >
+            {proprietario ? (
+              !trampo.userIdAceitou ? (
+                'Ninguém aceitou o trampo ainda'
+              ) : (
+                `${trampo.userNameAceitou} aceitou seu trampo! Confirme ele!`
+              )
+            ) : (
+              <></>
+            )}
           </Text>
         </View>
 
@@ -126,6 +154,25 @@ const styles = StyleSheet.create({
     color: '#111827', // vermelho para destaque
     fontWeight: '900',
     fontSize: 16,
+  },
+  statusAtual: {
+    backgroundColor: '#d8d7d7',
+    color: '#525252b4', // vermelho para destaque
+    fontWeight: '600',
+    fontSize: 16,
+    textAlign: 'center',
+    width: '60%',
+    borderRadius: 20,
+    borderColor: '#bbbbbb',
+    borderWidth: 2,
+  },
+  rowStatus: {
+    flexDirection: 'row',
+    marginBottom: 6,
+    alignSelf: 'center',
+    alignContent: 'center',
+    alignItems: 'center',
+    gap: 5,
   },
 })
 

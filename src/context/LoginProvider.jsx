@@ -65,7 +65,11 @@ export function LoginProvider({ children }) {
   useEffect(() => {
     getToken()
     let requested = false
+    let count = 0
+    console.log('requested: ', requested)
     AppState.addEventListener('change', (state) => {
+      console.log('count: ', count++)
+      console.log('state: ', state)
       if (state === 'active' && !requested) {
         requested = true
 
